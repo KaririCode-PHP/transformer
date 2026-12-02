@@ -19,7 +19,8 @@ level 1, with no mutation testing.
 
 ## 1. Gates (Spec V4.3.3 §29.1)
 
-Measured locally on 2026-11-28 (§2). CI reported the same tests (460,
+Measured locally on 2026-11-28 (§2), and again on 2026-12-02 with
+KaririCode Devkit 1.3.1 and Infection 0.35.10 (ADR-007, amended). CI reported the same tests (460,
 4,143 assertions) and the same mutants (907: 891 killed, 9 timed out,
 3 errored, 4 escaped).
 
@@ -29,9 +30,9 @@ Measured locally on 2026-11-28 (§2). CI reported the same tests (460,
 | Conformance | `composer test-conformance` | all pass | 30 tests: `ArfaConformanceTest` 27 (25 rules and 2 documentation checks, §3), `CodeBlockRegistryTest` 3 | pass |
 | PHPStan | `composer phpstan` | level max on `src` and `tests`, strict and PHPUnit rules, cognitive complexity ≤ 15 | 0 errors | pass |
 | Psalm | `composer psalm` | level 1 on `src`, no baseline | 0 errors; `#[\Override]` required; `NoInterfaceProperties` suppressed in `psalm.xml` (tool limitation, ADR-007) | pass |
-| Coding standard | `composer cs-check` | PER-CS (E-045, E-046) | 0 of 81 files to fix | pass |
+| Coding standard | `composer cs-check` | PER-CS (E-045, E-046) | 0 of 78 files to fix | pass |
 | Complexity | `composer complexity`, `composer phpstan` | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4 per method of `src`; cognitive ≤ 15 (§13) | 175 methods; no accepted breach (empty baseline); two soft warnings: `RuleContext` has 12 public methods and `TransformationContext` 11 (soft budget 10), the typed parameter readers | pass |
-| Mutation | `composer mutation` | MSI ≥ 80 and covered-code MSI ≥ 80 (§19.4) | 907 mutants: 891 killed, 9 timed out, 3 errored, 4 escaped; MSI 99.56 %, covered-code MSI 99.56 %; mutation code coverage 100 % (§7) | pass |
+| Mutation | `composer mutation` | MSI ≥ 80 and covered-code MSI ≥ 80 (§19.4) | 907 mutants: 888 killed, 2 timed out, 13 errored, 4 escaped; MSI 99.56 %, covered-code MSI 99.56 %; mutation code coverage 100 % (§7) | pass |
 | Security | `composer security` | valid manifest and lock, no advisory, no secret | manifest and lock valid; no advisories in the runtime lock or in `.kcode/composer.lock`; secret scan 0 findings (self-test ok) | pass |
 
 Line coverage of `src` by the unit and integration suites is 100 % (557
@@ -51,7 +52,7 @@ readonly DTO); the pipeline against kariricode/processor-pipeline 2.0.0.
 | Item | Value |
 |---|---|
 | Runtime | PHP 8.4.28 CLI, PCOV |
-| Toolchain | KaririCode Devkit 1.2.2 with the root configs (ADR-007): PHPUnit 11.5.56, PHPStan 2.3.7 with phpstan-strict-rules 2.1.2 and phpstan-phpunit 2.1.4, Psalm 6.19.1, PHP-CS-Fixer 3.95.27, Infection 0.35.5, tomasvotruba/cognitive-complexity 1.2.0 |
+| Toolchain | KaririCode Devkit 1.3.1 with the root configs (ADR-007): PHPUnit 11.5.56, PHPStan 2.3.7 with phpstan-strict-rules 2.1.2 and phpstan-phpunit 2.1.4, Psalm 6.19.1, PHP-CS-Fixer 3.95.27, Infection 0.35.10, tomasvotruba/cognitive-complexity 1.2.0; `kcode complexity`, `kcode secret:scan` and `kcode sbom` from the devkit, no copies in `tools/` |
 | Lock | `composer.lock` resolved from Packagist with a clean Composer home; no path repository |
 | `extra.kariricode` (gate G4, errata E-044) | `arfa` 1.3 level 1, `asvs` 5.0 level 2, `spec` 4.3.3, `error-code-range` TRF 3400–3499 |
 | Error codes | `TransformerCode`, 8 codes in 3401–3440, prefix TRF; the block is claimed on kariricode/exception's main, not yet in a release (§8) |
@@ -121,7 +122,7 @@ processor for input that is not an array.
 | Misconfiguration throws instead of disabling a rule (V2.2.1) | the `misconfiguredRulesThrow` tests, `TransformerEngineTest::malformedDefinitionsAreRefused`, `definitionsAreCheckedEvenForFieldsTheDataLacks`, `RuleContextTest` |
 | Messages without values (V16.5.1) | `ExceptionsTest` |
 | Originals never modified; no static state (V15.4) | `AttributeTransformerTest`, the conformance rule on static state |
-| No secrets committed | `tools/secret-scan.php` and its self-test |
+| No secrets committed | `kcode secret:scan` and its self-test |
 
 SECURITY.md keeps the threat model, the residual risks and the
 supply-chain controls.
@@ -143,7 +144,7 @@ supply-chain controls.
 
 ## 7. Mutation Testing
 
-Infection 0.35.5 with `infection.json5`: every default mutator on `src`,
+Infection 0.35.10 with `infection.json5`: every default mutator on `src`,
 the unit and integration suites, only the test cases that cover each
 mutant, a 5 s time-out. Timed-out and errored mutants count as detected.
 
@@ -151,8 +152,9 @@ mutant, a 5 s time-out. Timed-out and errored mutants count as detected.
 |---|---|---|---|---|---|
 | 1 | first measurement, after the rework | not kept | 30 | 96.79 % | 96.79 % |
 | 2 | tests for accented capitals in the case rules, area codes starting with 0, a birth at the very second of `now`, zero and no-decimal amounts, 101st, negative `keep_end` and `decimals`, siblings and integer keys in `unflatten`; the CSV reader skips line breaks at the start of a record instead of measuring CRLF; `relative_date` reads the direction from `DateInterval::$invert`; `currency_format` and `percentage` take the sign from the rounded amount; `repeat` through `str_repeat()`; `number_to_words` decides "and" from the groups left; `implode` without a redundant cast; `unflatten` adds leaves with `+` (the spread renumbered integer keys) | 907 | 4 | 99.56 % | 99.56 % |
+| 3 | toolchain: KaririCode Devkit 1.3.1, Infection 0.35.10 (more mutants end as errors, fewer as time-outs; the same 4 escape); no change to `src` | 907 | 4 | 99.56 % | 99.56 % |
 
-Run 2 is this record's. The escaped mutants are equivalent:
+Run 3 is this record's. The escaped mutants are equivalent:
 
 | File | Escaped | Why equivalent |
 |---|---|---|
