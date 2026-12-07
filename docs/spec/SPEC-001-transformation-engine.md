@@ -65,11 +65,11 @@ whole input, as given), `parameters`; `withField()` and
 | Reader | Accepts | Absent without default | Present with another type |
 |---|---|---|---|
 | `parameter($name, $default)` | anything | `$default` | — |
-| `intParameter()` | int | TRF_3304 | TRF_3305 |
-| `numberParameter()` | int, finite float | TRF_3304 | TRF_3305 |
-| `stringParameter()` | string | TRF_3304 | TRF_3305 |
-| `boolParameter()` | bool | TRF_3304 | TRF_3305 |
-| `arrayParameter()` | array | TRF_3304 | TRF_3305 |
+| `intParameter()` | int | TRF_3404 | TRF_3405 |
+| `numberParameter()` | int, finite float | TRF_3404 | TRF_3405 |
+| `stringParameter()` | string | TRF_3404 | TRF_3405 |
+| `boolParameter()` | bool | TRF_3404 | TRF_3405 |
+| `arrayParameter()` | array | TRF_3404 | TRF_3405 |
 
 A default covers absence only: a parameter given as null is a parameter
 of the wrong type. `Core\IntegerParameter` adds the lower bound counts
@@ -100,14 +100,14 @@ Every definition of the map is resolved before the data is read.
 
 | Code | Class | Family | Named constructors | Raised when |
 |---|---|---|---|---|
-| 3301 | InvalidRuleException | Configuration | duplicateAlias | an alias is registered twice |
-| 3302 | InvalidRuleException | Configuration | unknownAlias | a definition names no registered rule |
-| 3303 | InvalidRuleException | Configuration | invalidDefinition, emptyAlias | a malformed definition or an empty alias |
-| 3304 | InvalidRuleException | Configuration | missingParameter, missingBounds | a required parameter is absent |
-| 3305 | InvalidRuleException | Configuration | invalidParameter | a parameter has the wrong type or value |
-| 3306 | InvalidRuleException | Configuration | namedArguments | `#[Transform]` received named arguments |
-| 3320 | ConfigurationException | Configuration | invalidBinding | a container binding has the wrong type |
-| 3340 | UnsupportedInputException | Validation | notAnArray | the processor received something other than an array |
+| 3401 | InvalidRuleException | Configuration | duplicateAlias | an alias is registered twice |
+| 3402 | InvalidRuleException | Configuration | unknownAlias | a definition names no registered rule |
+| 3403 | InvalidRuleException | Configuration | invalidDefinition, emptyAlias | a malformed definition or an empty alias |
+| 3404 | InvalidRuleException | Configuration | missingParameter | a required parameter is absent |
+| 3405 | InvalidRuleException | Configuration | invalidParameter | a parameter has the wrong type or value |
+| 3406 | InvalidRuleException | Configuration | namedArguments | `#[Transform]` received named arguments |
+| 3420 | ConfigurationException | Configuration | invalidBinding | a container binding has the wrong type |
+| 3440 | UnsupportedInputException | Validation | notAnArray | the processor received something other than an array |
 
 Messages carry `[TRF_NNNN]`, quote identifiers through
 kariricode/exception and name types, never values.
@@ -134,7 +134,7 @@ Invariants:
 
 ## 7. Attributes
 
-`#[Transform(...$definitions)]` (repeatable, positional only, TRF_3306
+`#[Transform(...$definitions)]` (repeatable, positional only, TRF_3406
 for named arguments). `AttributeTransformer::transform(object $object):
 TransformedObject` inspects `Transform` through a kariricode/contract
 `PropertyInspector` into `AttributeRules` (repeated attributes join
@@ -156,11 +156,11 @@ original instance is returned and the applier is not called.
   paths of the map, `TransformationCompletedEvent(result, durationMs)`
   measured on the monotonic clock. The completed event carries values.
 - `TransformationProcessor(engine, fieldRules)`: `process()` and
-  `transform()` return the transformed array; non-arrays throw TRF_3340.
+  `transform()` return the transformed array; non-arrays throw TRF_3440.
 - `TransformerServiceProvider(configuration, observer)`: binds
   `RuleRegistry`, `TransformerEngine` and `AttributeTransformer` as
   singletons; the last resolves the container's `PropertyInspector` and
-  `PropertyChangeApplier`. A binding of the wrong type throws TRF_3320.
+  `PropertyChangeApplier`. A binding of the wrong type throws TRF_3420.
 
 ## 10. ARFA 1.3 and Spec V4.3.3
 
