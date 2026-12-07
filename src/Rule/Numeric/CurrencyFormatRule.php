@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Numeric;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\IntegerParameter;
@@ -33,7 +34,7 @@ use KaririCode\Transformer\Core\NumericValue;
  *
  * References: PHP number_format(); SPEC-002 §5.
  */
-final readonly class CurrencyFormatRule implements TransformationRule
+final readonly class CurrencyFormatRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -59,5 +60,11 @@ final readonly class CurrencyFormatRule implements TransformationRule
     public function name(): string
     {
         return 'numeric.currency_format';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['decimals', 'dec_point', 'thousands', 'prefix', 'suffix'];
     }
 }

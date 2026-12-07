@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\String;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\Words;
@@ -31,7 +32,7 @@ use KaririCode\Transformer\Core\Words;
  *
  * References: ADR-005; SPEC-002 §1.
  */
-final readonly class CamelCaseRule implements TransformationRule
+final readonly class CamelCaseRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -49,5 +50,11 @@ final readonly class CamelCaseRule implements TransformationRule
     public function name(): string
     {
         return 'string.camel_case';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

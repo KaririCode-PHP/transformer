@@ -6,9 +6,11 @@
 Every rule returns values of types it does not handle unchanged, and
 values it cannot convert without loss unchanged (R-2, R-4); reads its
 parameters before the value, so a missing parameter throws TRF_3404 and
-one of the wrong type or value TRF_3405 whatever the input (R-3). "Name"
-is what `name()` returns and what a `FieldTransformation` records. Text
-rules count UTF-8 characters, not bytes.
+one of the wrong type or value TRF_3405 whatever the input (R-3); and
+declares the names in its Parameters column, so any other name throws
+TRF_3407 while the rule map is resolved (R-5). "Name" is what `name()`
+returns and what a `FieldTransformation` records. Text rules count
+UTF-8 characters, not bytes.
 
 ## 1. String
 

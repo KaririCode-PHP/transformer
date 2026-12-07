@@ -18,7 +18,7 @@ rules are specified in SPEC-002.
 src/
 ├── Attribute/      Transform
 ├── Configuration/  TransformerConfiguration
-├── Contract/       TransformationRule, TransformationContext, RuleRegistry
+├── Contract/       TransformationRule, DeclaresParameters, TransformationContext, RuleRegistry
 ├── Core/           TransformerEngine, RuleContext, InMemoryRuleRegistry, AttributeTransformer, AttributeRules;
 │                   DataPath, NumericValue, DateValue, IntegerParameter, Words, CsvReader (shared by rules)
 ├── Event/          TransformationStartedEvent, TransformationCompletedEvent
@@ -32,7 +32,8 @@ src/
 ```
 transform(data, fieldRules)
   ├── TransformationStartedEvent ─► observer
-  ├── for each field: definitions → [rule, parameters] (InvalidRuleException when malformed)
+  ├── for each field: definitions → [rule, parameters] (InvalidRuleException when malformed
+  │     or when a parameter name is not one the rule declares)
   │     ├── the data lacks the field → skip (nothing is created)
   │     ├── value = DataPath::value(data, field)
   │     └── for each rule: value = transform(value, context(field, parameters))
@@ -55,6 +56,7 @@ Invariants:
 | R-2 | A rule returns a value of a type it does not handle, or one it cannot convert without loss, unchanged; it never throws because of the input. |
 | R-3 | A rule reads its parameters before the value, through the typed readers, so a misconfiguration throws whatever the value. |
 | R-4 | A rule never returns a partial conversion: what it cannot convert whole it returns as it came. |
+| R-5 | A built-in rule declares the parameter names it reads (`DeclaresParameters::parameterNames()`), and the engine refuses any other name (TRF_3407). A custom rule opts in by implementing the interface; without it, its parameters are not checked (ADR-009). |
 
 ## 4. The Context and Field Paths
 
@@ -96,7 +98,10 @@ value is a list of definitions:
 | `[alias or rule]` | the same |
 | `[alias or rule, parameters]` | with parameters, a map of names to values |
 
-Every definition of the map is resolved before the data is read.
+Every definition of the map is resolved before the data is read. When
+the rule implements `DeclaresParameters`, each parameter name is checked
+against `parameterNames()` at that point, so a misspelled name throws
+even for a field the input lacks (ADR-009).
 
 | Code | Class | Family | Named constructors | Raised when |
 |---|---|---|---|---|
@@ -106,6 +111,7 @@ Every definition of the map is resolved before the data is read.
 | 3404 | InvalidRuleException | Configuration | missingParameter | a required parameter is absent |
 | 3405 | InvalidRuleException | Configuration | invalidParameter | a parameter has the wrong type or value |
 | 3406 | InvalidRuleException | Configuration | namedArguments | `#[Transform]` received named arguments |
+| 3407 | InvalidRuleException | Configuration | unknownParameter | a definition passes a parameter name the rule does not declare |
 | 3420 | ConfigurationException | Configuration | invalidBinding | a container binding has the wrong type |
 | 3440 | UnsupportedInputException | Validation | notAnArray | the processor received something other than an array |
 
@@ -179,7 +185,7 @@ original instance is returned and the applier is not called.
 |---|---|
 | src/Attribute | 1 |
 | src/Configuration | 1 |
-| src/Contract | 3 |
+| src/Contract | 4 |
 | src/Core | 11 |
 | src/Event | 2 |
 | src/Exception | 5 |
@@ -187,7 +193,7 @@ original instance is returned and the applier is not called.
 | src/Provider | 1 |
 | src/Result | 3 |
 | src/Rule | 32 |
-| tests/Unit | 10 |
+| tests/Unit | 11 |
 | tests/Integration | 1 |
 | tests/Conformance | 2 |
-| tests/Support | 5 |
+| tests/Support | 6 |

@@ -111,6 +111,19 @@ final class AttributeTransformerTest extends TestCase
     }
 
     #[Test]
+    public function aMisspelledParameterInAnAttributeIsRefused(): void
+    {
+        $banner = new class {
+            #[Transform(['repeat', ['time' => 3]])]
+            public string $divider = '-=';
+        };
+
+        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'divider', rule: 'string.repeat', parameter: 'time', known: ['times', 'separator']));
+
+        (new AttributeTransformer(new TransformerEngine(), new ReflectionInspector(), new ReflectionApplier()))->transform($banner);
+    }
+
+    #[Test]
     public function transformTakesPositionalRulesOnly(): void
     {
         self::assertSame(['snake_case', ['repeat', ['times' => 3]]], (new Transform('snake_case', ['repeat', ['times' => 3]]))->rules);

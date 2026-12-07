@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Data;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
@@ -30,7 +31,7 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *
  * References: PHP array_column(); ADR-008; SPEC-002 §2.
  */
-final readonly class ArrayToKeyValueRule implements TransformationRule
+final readonly class ArrayToKeyValueRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -61,5 +62,11 @@ final readonly class ArrayToKeyValueRule implements TransformationRule
     private static function isKey(mixed $key): bool
     {
         return is_int($key) || is_string($key);
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['key', 'value'];
     }
 }

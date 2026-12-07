@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Data;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use Stringable;
@@ -30,7 +31,7 @@ use Stringable;
  *
  * References: SPEC-002 §2.
  */
-final readonly class ImplodeRule implements TransformationRule
+final readonly class ImplodeRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -59,5 +60,11 @@ final readonly class ImplodeRule implements TransformationRule
     public function name(): string
     {
         return 'data.implode';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['separator'];
     }
 }

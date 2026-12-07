@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Encoding;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
@@ -27,7 +28,7 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *
  * References: RFC 4648 §4; SPEC-002 §3.
  */
-final readonly class Base64EncodeRule implements TransformationRule
+final readonly class Base64EncodeRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -39,5 +40,11 @@ final readonly class Base64EncodeRule implements TransformationRule
     public function name(): string
     {
         return 'encoding.base64_encode';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

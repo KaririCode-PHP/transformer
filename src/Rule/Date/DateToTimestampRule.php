@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Date;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\DateValue;
@@ -30,7 +31,7 @@ use KaririCode\Transformer\Core\DateValue;
  *
  * References: ADR-008; SPEC-002 §4.
  */
-final readonly class DateToTimestampRule implements TransformationRule
+final readonly class DateToTimestampRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -49,5 +50,11 @@ final readonly class DateToTimestampRule implements TransformationRule
     public function name(): string
     {
         return 'date.to_timestamp';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['format', 'timezone'];
     }
 }

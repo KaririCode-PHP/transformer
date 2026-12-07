@@ -7,16 +7,17 @@ namespace KaririCode\Transformer\Exception;
 use KaririCode\Exception\ConfigurationException as ConfigurationBase;
 
 // ── Exception: InvalidRuleException ──────────────────────────────────
-// A rule is defined, registered or configured wrongly (codes 3401–3406).
+// A rule is defined, registered or configured wrongly (codes 3401–3407).
 // ─────────────────────────────────────────────────────────────────────
 
 /**
  * Reports a mistake in how rules are written down: an alias registered
  * twice or never registered, a rule definition that is neither an alias,
  * a TransformationRule nor [rule, parameters], a parameter a rule needs and
- * did not get or got with the wrong type, named arguments on
- * #[Transform]. Transformation never fails because of the input, so every
- * exception here is the application's mistake.
+ * did not get or got with the wrong type, a parameter name the rule does
+ * not read, named arguments on #[Transform]. Transformation never fails
+ * because of the input, so every exception here is the application's
+ * mistake.
  *
  * Preconditions: built only through the named constructors.
  *
@@ -62,6 +63,16 @@ final class InvalidRuleException extends ConfigurationBase implements Transforme
         $given = $given === '' ? '' : ", {$given} given";
 
         return new self(TransformerCode::InvalidRuleParameter, 'The parameter ' . self::quote($parameter) . ' of a rule on field ' . self::quote($field) . " must be {$expected}{$given}.");
+    }
+
+    /**
+     * @param list<string> $known the parameter names the rule reads
+     */
+    public static function unknownParameter(string $field, string $rule, string $parameter, array $known): self
+    {
+        $accepted = $known === [] ? 'no parameters' : implode(', ', array_map(self::quote(...), $known));
+
+        return new self(TransformerCode::UnknownRuleParameter, 'The rule ' . self::quote($rule) . ' on field ' . self::quote($field) . ' has no parameter ' . self::quote($parameter) . "; it takes {$accepted}.");
     }
 
     /**

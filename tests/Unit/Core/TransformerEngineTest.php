@@ -6,6 +6,7 @@ namespace KaririCode\Transformer\Tests\Unit\Core;
 
 use ArrayObject;
 use KaririCode\Transformer\Configuration\TransformerConfiguration;
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\InMemoryRuleRegistry;
@@ -180,6 +181,57 @@ final class TransformerEngineTest extends TestCase
         $this->expectExceptionObject(InvalidRuleException::missingParameter(field: 'items', parameter: 'field'));
 
         (new TransformerEngine())->transform(['items' => [['id' => 1]]], ['items' => ['pluck']]);
+    }
+
+    #[Test]
+    public function aParameterTheRuleDoesNotReadIsRefusedBeforeTheDataIsRead(): void
+    {
+        $engine = new TransformerEngine();
+
+        try {
+            $engine->transform([], ['divider' => [['repeat', ['time' => 3]]]]);
+            self::fail('A misspelled parameter was accepted.');
+        } catch (InvalidRuleException $exception) {
+            self::assertSame(TransformerCode::UnknownRuleParameter, $exception->errorCode);
+            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" has no parameter "time"; it takes "times", "separator".', $exception->getMessage());
+        }
+
+        try {
+            $engine->transform(['divider' => '-='], ['divider' => [['repeat', ['times' => 2, 'sep' => '|']]]]);
+            self::fail('A misspelled second parameter was accepted.');
+        } catch (InvalidRuleException $exception) {
+            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" has no parameter "sep"; it takes "times", "separator".', $exception->getMessage());
+        }
+
+        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'column', rule: 'string.snake_case', parameter: 'locale', known: []));
+        $engine->transform(['column' => 'firstName'], ['column' => [[new SnakeCaseRule(), ['locale' => 'pt_BR']]]]);
+    }
+
+    #[Test]
+    public function aCustomRuleThatDeclaresItsParametersIsCheckedToo(): void
+    {
+        $initials = new readonly class implements TransformationRule, DeclaresParameters {
+            public function transform(mixed $value, TransformationContext $context): mixed
+            {
+                return is_string($value) ? implode($context->stringParameter('separator', ''), array_map(static fn(string $word): string => $word[0] ?? '', explode(' ', $value))) : $value;
+            }
+
+            public function name(): string
+            {
+                return 'app.initials';
+            }
+
+            public function parameterNames(): array
+            {
+                return ['separator'];
+            }
+        };
+        $engine = new TransformerEngine();
+
+        self::assertSame(['name' => 'A.L'], $engine->transform(['name' => 'Ana Lima'], ['name' => [[$initials, ['separator' => '.']]]])->transformed);
+
+        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'name', rule: 'app.initials', parameter: 'glue', known: ['separator']));
+        $engine->transform(['name' => 'Ana Lima'], ['name' => [[$initials, ['glue' => '.']]]]);
     }
 
     #[Test]

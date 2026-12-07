@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\String;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\IntegerParameter;
@@ -32,7 +33,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: OWASP ASVS 5.0 V14 (data protection); SPEC-002 §1.
  */
-final readonly class MaskRule implements TransformationRule
+final readonly class MaskRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -64,5 +65,11 @@ final readonly class MaskRule implements TransformationRule
     public function name(): string
     {
         return 'string.mask';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['char', 'keep_start', 'keep_end'];
     }
 }

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Transformer\Rule\Data;
 
 use JsonException;
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\IntegerParameter;
@@ -35,7 +36,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: RFC 8259; ADR-008; SPEC-002 §2.
  */
-final readonly class JsonEncodeRule implements TransformationRule
+final readonly class JsonEncodeRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -58,5 +59,11 @@ final readonly class JsonEncodeRule implements TransformationRule
     public function name(): string
     {
         return 'data.json_encode';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['flags', 'depth'];
     }
 }

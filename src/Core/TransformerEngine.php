@@ -6,6 +6,7 @@ namespace KaririCode\Transformer\Core;
 
 use Closure;
 use KaririCode\Transformer\Configuration\TransformerConfiguration;
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\RuleRegistry;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Event\TransformationCompletedEvent;
@@ -30,7 +31,8 @@ use KaririCode\Transformer\Result\TransformationResult;
  *
  * Preconditions: a rule definition is an alias, a TransformationRule, or a
  * list [alias or rule, parameters]; anything else is an
- * InvalidRuleException, as is an unknown alias or a missing parameter.
+ * InvalidRuleException, as is an unknown alias, a missing parameter, or a
+ * parameter name a rule that implements DeclaresParameters does not read.
  *
  * Thread-safety: immutable; the registry is read, never written.
  *
@@ -44,7 +46,7 @@ use KaririCode\Transformer\Result\TransformationResult;
  *     );
  *     $result->transformed; // ['column' => 'first_name', 'cpf' => '12345678909']
  *
- * References: ADR-001; ADR-002; ADR-006; SPEC-001.
+ * References: ADR-001; ADR-002; ADR-006; ADR-009; SPEC-001.
  */
 final readonly class TransformerEngine
 {
@@ -150,7 +152,11 @@ final readonly class TransformerEngine
             throw InvalidRuleException::invalidDefinition(field: $field, reason: 'a rule is an alias, a TransformationRule, or [alias or rule, parameters]');
         }
 
-        return [$this->rule($field, $definition[0] ?? null), $this->parameters($field, $definition[1] ?? [])];
+        $rule = $this->rule($field, $definition[0] ?? null);
+        $parameters = $this->parameters($field, $definition[1] ?? []);
+        $this->refuseUnknownParameters(field: $field, rule: $rule, parameters: $parameters);
+
+        return [$rule, $parameters];
     }
 
     private function rule(string $field, mixed $rule): TransformationRule
@@ -173,6 +179,24 @@ final readonly class TransformerEngine
 
         /** @var array<string, mixed> $parameters */
         return $parameters;
+    }
+
+    /**
+     * @param array<string, mixed> $parameters
+     */
+    private function refuseUnknownParameters(string $field, TransformationRule $rule, array $parameters): void
+    {
+        if (!$rule instanceof DeclaresParameters) {
+            return;
+        }
+
+        $known = $rule->parameterNames();
+
+        foreach (array_keys($parameters) as $name) {
+            if (!in_array(needle: $name, haystack: $known, strict: true)) {
+                throw InvalidRuleException::unknownParameter(field: $field, rule: $rule->name(), parameter: $name, known: $known);
+            }
+        }
     }
 
     private function emit(TransformationStartedEvent|TransformationCompletedEvent $event): void

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Brazilian;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
@@ -31,7 +32,7 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *
  * References: Anatel, Plano de Numeração; SPEC-002 §7.
  */
-final readonly class PhoneFormatRule implements TransformationRule
+final readonly class PhoneFormatRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -54,5 +55,11 @@ final readonly class PhoneFormatRule implements TransformationRule
     public function name(): string
     {
         return 'brazilian.phone_format';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

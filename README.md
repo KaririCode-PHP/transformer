@@ -60,8 +60,9 @@ down wrongly is the application's mistake and throws a coded exception.
   through the `PropertyChangeApplier`, so readonly DTOs work;
   kariricode/property-inspector 3 implements both (ADR-003).
 - **Strict parameters** — a negative count, an unknown hash algorithm,
-  a CSV separator of two characters throw `InvalidRuleException` with a
-  TRF code, whatever the input (ADR-004).
+  a CSV separator of two characters, a misspelled parameter name throw
+  `InvalidRuleException` with a TRF code, whatever the input (ADR-004,
+  ADR-009).
 - **Integrations** — a kariricode/contract `Processor` and
   `Transformer` for pipelines, a `ServiceProvider` for containers, an
   observer that receives start and completion events (ADR-006).
@@ -151,30 +152,47 @@ A rule map lists, per field, the rule definitions to apply in order:
 
 Field names are dotted paths into nested arrays; a key that contains
 dots itself is matched first. Every definition is checked before the
-data is read, so a misspelled alias throws even for a field this input
-lacks.
+data is read, so a misspelled alias or parameter name throws even for a
+field this input lacks:
+
+```php
+$engine->transform(['divider' => '-='], ['divider' => [['repeat', ['time' => 3]]]]);
+// InvalidRuleException: [TRF_3407] The rule "string.repeat" on field "divider"
+// has no parameter "time"; it takes "times", "separator".
+```
 
 Register your own rules under an alias:
 
 ```php
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
-final readonly class UpperRule implements TransformationRule
+final readonly class UpperRule implements TransformationRule, DeclaresParameters
 {
     public function transform(mixed $value, TransformationContext $context): mixed
     {
-        return is_string($value) ? mb_strtoupper($value, 'UTF-8') : $value;
+        return is_string($value) ? mb_strtoupper($value, $context->stringParameter('encoding', 'UTF-8')) : $value;
     }
 
     public function name(): string
     {
         return 'app.upper';
     }
+
+    public function parameterNames(): array
+    {
+        return ['encoding'];
+    }
 }
 
 $engine->registry->register('upper', new UpperRule());
 ```
+
+`DeclaresParameters` is optional: with it, the engine refuses any
+parameter name but `encoding` in this rule's definitions, as it does for
+the built-in rules; without it, the rule receives whatever parameters
+the map gives.
 
 ## The rules
 

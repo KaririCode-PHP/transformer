@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Numeric;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\NumericValue;
@@ -30,7 +31,7 @@ use KaririCode\Transformer\Core\NumericValue;
  *
  * References: SPEC-002 §5.
  */
-final readonly class OrdinalRule implements TransformationRule
+final readonly class OrdinalRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -57,5 +58,11 @@ final readonly class OrdinalRule implements TransformationRule
     public function name(): string
     {
         return 'numeric.ordinal';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

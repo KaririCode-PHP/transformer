@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\String;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\IntegerParameter;
@@ -28,7 +29,7 @@ use KaririCode\Transformer\Core\IntegerParameter;
  *
  * References: SPEC-002 §1.
  */
-final readonly class RepeatRule implements TransformationRule
+final readonly class RepeatRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -47,5 +48,11 @@ final readonly class RepeatRule implements TransformationRule
     public function name(): string
     {
         return 'string.repeat';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['times', 'separator'];
     }
 }

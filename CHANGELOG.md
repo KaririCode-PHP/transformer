@@ -4,6 +4,27 @@ All notable changes to `kariricode/transformer` are documented here. The
 format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)
 and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Added
+
+- `Contract\DeclaresParameters`: a rule lists the parameter names it
+  reads in `parameterNames()`. All 32 built-in rules implement it. A
+  custom rule that implements it is checked like a built-in one; one
+  that does not receives its parameters unchecked, as before (ADR-009).
+- `TransformerCode::UnknownRuleParameter` (3407) and
+  `InvalidRuleException::unknownParameter()`.
+
+### Fixed
+
+- A parameter name a rule does not read is refused with
+  `InvalidRuleException` (TRF_3407) while the rule map is resolved,
+  before the data is read, for rule maps and `#[Transform]` alike. 3.0.0
+  ignored it and the rule fell back to its default:
+  `['repeat', ['time' => 3]]` repeated the value twice. A rule map that
+  relied on that silence now throws
+  ([#8](https://github.com/KaririCode-PHP/transformer/issues/8)).
+
 ## [3.0.0] — 2026-11-28
 
 A new line, built from the September 2026 component tarball (32 rules,

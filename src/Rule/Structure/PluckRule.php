@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Structure;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\DataPath;
@@ -29,7 +30,7 @@ use KaririCode\Transformer\Core\DataPath;
  *
  * References: SPEC-001 §4; SPEC-002 §6.
  */
-final readonly class PluckRule implements TransformationRule
+final readonly class PluckRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -47,5 +48,11 @@ final readonly class PluckRule implements TransformationRule
     public function name(): string
     {
         return 'structure.pluck';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['field'];
     }
 }

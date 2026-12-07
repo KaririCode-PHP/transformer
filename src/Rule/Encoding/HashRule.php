@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Encoding;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Exception\InvalidRuleException;
@@ -31,7 +32,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: PHP hash_algos(); NIST FIPS 180-4; SPEC-002 §3.
  */
-final readonly class HashRule implements TransformationRule
+final readonly class HashRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -50,5 +51,11 @@ final readonly class HashRule implements TransformationRule
     public function name(): string
     {
         return 'encoding.hash';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['algo'];
     }
 }

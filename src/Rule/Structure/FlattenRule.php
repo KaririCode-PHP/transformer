@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Structure;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Exception\InvalidRuleException;
@@ -31,7 +32,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: ADR-008; SPEC-002 §6.
  */
-final readonly class FlattenRule implements TransformationRule
+final readonly class FlattenRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -73,5 +74,11 @@ final readonly class FlattenRule implements TransformationRule
         }
 
         return $leaves;
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['separator'];
     }
 }

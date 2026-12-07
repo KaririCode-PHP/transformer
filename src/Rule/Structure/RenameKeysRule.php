@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Structure;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Exception\InvalidRuleException;
@@ -30,7 +31,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: SPEC-002 §6.
  */
-final readonly class RenameKeysRule implements TransformationRule
+final readonly class RenameKeysRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -66,5 +67,11 @@ final readonly class RenameKeysRule implements TransformationRule
     public function name(): string
     {
         return 'structure.rename_keys';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['map'];
     }
 }

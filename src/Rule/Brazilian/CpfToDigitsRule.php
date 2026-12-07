@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Brazilian;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
@@ -29,7 +30,7 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *
  * References: Receita Federal do Brasil, CPF; SPEC-002 §7.
  */
-final readonly class CpfToDigitsRule implements TransformationRule
+final readonly class CpfToDigitsRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -43,5 +44,11 @@ final readonly class CpfToDigitsRule implements TransformationRule
     public function name(): string
     {
         return 'brazilian.cpf_to_digits';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

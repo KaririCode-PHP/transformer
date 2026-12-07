@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Numeric;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\NumericValue;
@@ -32,7 +33,7 @@ use KaririCode\Transformer\Core\NumericValue;
  *
  * References: SPEC-002 §5.
  */
-final readonly class NumberToWordsRule implements TransformationRule
+final readonly class NumberToWordsRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -100,5 +101,11 @@ final readonly class NumberToWordsRule implements TransformationRule
         $tens = $rest < 20 ? self::ONES[$rest] : self::TENS[intdiv($rest, 10)] . ($rest % 10 > 0 ? '-' . self::ONES[$rest % 10] : '');
 
         return $hundreds === '' ? $tens : $hundreds . ' and ' . $tens;
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

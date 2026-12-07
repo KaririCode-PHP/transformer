@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Date;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\DateValue;
@@ -32,7 +33,7 @@ use KaririCode\Transformer\Core\DateValue;
  *
  * References: ISO 8601-1:2019; RFC 3339; ADR-008; SPEC-002 §4.
  */
-final readonly class DateToIso8601Rule implements TransformationRule
+final readonly class DateToIso8601Rule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -51,5 +52,11 @@ final readonly class DateToIso8601Rule implements TransformationRule
     public function name(): string
     {
         return 'date.to_iso8601';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['from', 'timezone'];
     }
 }

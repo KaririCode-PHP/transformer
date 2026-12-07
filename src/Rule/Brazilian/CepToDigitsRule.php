@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Brazilian;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 
@@ -27,7 +28,7 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *
  * References: Correios, CEP; SPEC-002 §7.
  */
-final readonly class CepToDigitsRule implements TransformationRule
+final readonly class CepToDigitsRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -39,5 +40,11 @@ final readonly class CepToDigitsRule implements TransformationRule
     public function name(): string
     {
         return 'brazilian.cep_to_digits';
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return [];
     }
 }

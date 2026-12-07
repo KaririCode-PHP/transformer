@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Rule\Data;
 
+use KaririCode\Transformer\Contract\DeclaresParameters;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Core\CsvReader;
@@ -35,7 +36,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * References: RFC 4180; ADR-008; SPEC-002 §2.
  */
-final readonly class CsvToArrayRule implements TransformationRule
+final readonly class CsvToArrayRule implements TransformationRule, DeclaresParameters
 {
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
@@ -95,5 +96,11 @@ final readonly class CsvToArrayRule implements TransformationRule
         }
 
         return $rows;
+    }
+
+    #[\Override]
+    public function parameterNames(): array
+    {
+        return ['separator', 'enclosure', 'header'];
     }
 }

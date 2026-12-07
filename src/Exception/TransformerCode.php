@@ -41,6 +41,7 @@ enum TransformerCode: int implements ErrorCode
     case MissingRuleParameter = 3404;
     case InvalidRuleParameter = 3405;
     case NamedAttributeArguments = 3406;
+    case UnknownRuleParameter = 3407;
     case InvalidBinding = 3420;
     case UnsupportedInput = 3440;
 
