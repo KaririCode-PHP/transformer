@@ -1,9 +1,13 @@
 # KaririCode Transformer
 
 [![CI](https://github.com/KaririCode-PHP/transformer/actions/workflows/ci.yml/badge.svg)](https://github.com/KaririCode-PHP/transformer/actions/workflows/ci.yml)
-![PHP 8.4+](https://img.shields.io/badge/PHP-8.4%2B-777BB4)
-![ARFA 1.3 level 1](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)
-![License MIT](https://img.shields.io/badge/license-MIT-green)
+[![Packagist](https://img.shields.io/packagist/v/kariricode/transformer)](https://packagist.org/packages/kariricode/transformer)
+[![PHP](https://img.shields.io/badge/PHP-%5E8.4-777BB4)](composer.json)
+[![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
+[![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
+[![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+
+Transforms data with 32 rules, Brazilian documents included, per field or through attributes, recording every change.
 
 Rule-based data transformation for PHP 8.4: 32 built-in rules — case
 conversion, masking, CSV per RFC 4180, JSON, Base64 and hashes, dates,
@@ -13,9 +17,28 @@ readonly DTOs by `#[Transform]` attributes. Rules run in order, every
 change is recorded, nested fields stay nested, and a value a rule
 cannot convert without loss comes back as it went in; a rule written
 down wrongly is the application's mistake and throws a coded exception.
-Part of the KaririCode Framework; Spec V4.3.3, ARFA 1.3 level 1.
 
-## 1. Features
+## Contents
+
+- [Features](#features)
+- [Requirements](#requirements)
+- [Installation](#installation)
+- [Usage](#usage)
+- [Rule maps](#rule-maps)
+- [The rules](#the-rules)
+- [Attributes](#attributes)
+- [Results](#results)
+- [Integrations](#integrations)
+- [Errors](#errors)
+- [Conformance](#conformance)
+- [Development](#development)
+- [Documentation](#documentation)
+- [Security](#security)
+- [Contributing](#contributing)
+- [Changelog](#changelog)
+- [License](#license)
+
+## Features
 
 - **32 rules** in seven groups: string, data, encoding, date, numeric,
   structure, Brazilian (SPEC-002).
@@ -45,16 +68,18 @@ Part of the KaririCode Framework; Spec V4.3.3, ARFA 1.3 level 1.
 - **No dependencies** beyond kariricode/contract and
   kariricode/exception.
 
-## 2. Installation
+## Requirements
+
+PHP 8.4 or later.
+
+## Installation
 
 ```bash
 composer require kariricode/transformer
 composer require kariricode/property-inspector   # only for #[Transform] on objects
 ```
 
-PHP 8.4 or later.
-
-## 3. Quick Start
+## Usage
 
 ```php
 <?php
@@ -113,7 +138,7 @@ The order number keeps all its digits, the quoted comma stays in its
 field, and `missing` is not in the input, so it is not created.
 `$result->transformedFields()` lists the six fields that changed.
 
-## 4. Rule Maps
+## Rule maps
 
 A rule map lists, per field, the rule definitions to apply in order:
 
@@ -151,7 +176,7 @@ final readonly class UpperRule implements TransformationRule
 $engine->registry->register('upper', new UpperRule());
 ```
 
-## 5. The Rules
+## The rules
 
 | Group | Aliases |
 |---|---|
@@ -177,7 +202,7 @@ parameters and output. Points worth knowing:
   else, and do not check digits.
 - `hash` is for checksums and fingerprints, not passwords.
 
-## 6. Attributes
+## Attributes
 
 ```php
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
@@ -213,7 +238,7 @@ The copy is built without running the constructor, so validate the
 copy. A property that a rule turns into another type must declare it
 (`string|array` above).
 
-## 7. Results
+## Results
 
 `TransformationResult` holds `original`, `transformed` and
 `transformations`: `get('settings.theme')`, `wasTransformed()`,
@@ -227,19 +252,7 @@ $engine = new TransformerEngine(configuration: new TransformerConfiguration(trac
 Without tracking, values are transformed the same and no
 `FieldTransformation` is kept — useful for bulk imports of large values.
 
-## 8. Exceptions
-
-Input never makes a rule throw. Exceptions are for mistakes in the
-rules and for the processor's input type; every exception implements
-`TransformerException` and carries a code from TRF 3400–3499:
-
-| Code | Exception | Family | Meaning |
-|---|---|---|---|
-| 3401–3406 | InvalidRuleException | Configuration | duplicate or unknown alias, malformed definition, missing or invalid parameter, named attribute arguments |
-| 3420 | ConfigurationException | Configuration | a container binding of the wrong type |
-| 3440 | UnsupportedInputException | Validation | the processor received something other than an array |
-
-## 9. Integrations
+## Integrations
 
 ```php
 use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
@@ -267,14 +280,28 @@ receives a `TransformationStartedEvent` (field paths) and a
 `TransformationCompletedEvent` (result, duration in ms); the result
 holds the input, so redact it before logging.
 
-## 10. Security
+## Errors
 
-Transforming is not validating: decode and convert, then validate the
-result before trusting it, and encode at output for the context you
-write into. See [SECURITY.md](SECURITY.md) for the threat model and the
-ASVS 5.0 mapping.
+Input never makes a rule throw. Exceptions are for mistakes in the
+rules and for the processor's input type; every exception implements
+`TransformerException` and carries a code from TRF 3400–3499:
 
-## 11. Architecture and Quality
+| Code | Exception | Family | Meaning |
+|---|---|---|---|
+| 3401–3406 | InvalidRuleException | Configuration | duplicate or unknown alias, malformed definition, missing or invalid parameter, named attribute arguments |
+| 3420 | ConfigurationException | Configuration | a container binding of the wrong type |
+| 3440 | UnsupportedInputException | Validation | the processor received something other than an array |
+
+## Conformance
+
+| Standard | Declared in `composer.json` |
+|---|---|
+| KaririCode Specification | V4.3.3 |
+| ARFA | 1.3, level 1 |
+| OWASP ASVS | 5.0, level 2 |
+| Error codes | TRF 3400–3499 |
+
+### Quality gates
 
 | Gate | Result |
 |---|---|
@@ -287,6 +314,51 @@ The gates run through KaririCode Devkit (`kcode`); see
 [CONTRIBUTING.md](CONTRIBUTING.md). Design decisions are in
 [docs/adr](docs/adr), the specification in [docs/spec](docs/spec).
 
-## 12. License
+## Development
 
-MIT — see [LICENSE](LICENSE).
+The tools come from
+[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`); nothing
+is in `require-dev`.
+
+```bash
+composer install   # the runtime dependencies
+kcode init         # the toolchain pinned in devkit.php, into .kcode/
+composer check     # every gate: style, static analysis, complexity, tests, mutation
+composer test      # the test suites
+composer mutation  # mutation testing
+composer security  # Composer audit and the secret scan
+composer sbom      # CycloneDX SBOM
+```
+
+## Documentation
+
+- [SPEC-001: KaririCode\Transformer 3.0 — The Engine](docs/spec/SPEC-001-transformation-engine.md)
+- [SPEC-002: KaririCode\Transformer 3.0 — Rule Reference](docs/spec/SPEC-002-rule-reference.md)
+- [Architecture decision records](docs/adr) (8)
+- [QD-V433-COMPLIANCE: kariricode/transformer 3.0.0](docs/quality/QD-V433-COMPLIANCE.md)
+- [KaririCode\Transformer — Documentation](docs/README.md)
+
+## Security
+
+Transforming is not validating: decode and convert, then validate the
+result before trusting it, and encode at output for the context you
+write into. See [SECURITY.md](SECURITY.md) for the threat model and the
+ASVS 5.0 mapping.
+
+Report a vulnerability privately, as [SECURITY.md](SECURITY.md) describes;
+please do not open a public issue.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the code rules.
+Questions and bug reports go to
+[GitHub issues](https://github.com/KaririCode-PHP/transformer/issues); pull
+requests must pass `composer check`.
+
+## Changelog
+
+See [CHANGELOG.md](CHANGELOG.md).
+
+## License
+
+[MIT](LICENSE) © KaririCode Framework
