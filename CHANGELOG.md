@@ -6,6 +6,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [3.1.0] — 2026-12-08
+
+Upgrading changes only rule maps and `#[Transform]` attributes that
+name a parameter their rule does not read: they now throw TRF_3407,
+where 3.0.0 ignored the name.
+
 ### Added
 
 - `Contract\DeclaresParameters`: a rule lists the parameter names it
@@ -24,8 +30,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   `['repeat', ['time' => 3]]` repeated the value twice. A rule map that
   relied on that silence now throws
   ([#8](https://github.com/KaririCode-PHP/transformer/issues/8)).
+- SPEC-001's error table gave the sanitizer's codes (3301–3306, 3320
+  and 3340) and listed `missingBounds`, a constructor the transformer
+  does not have; four other passages cited TRF_3304 to TRF_3340. They
+  now give TRF 3401–3406, 3420 and 3440, as ADR-004 and
+  `TransformerCode` do
+  ([#9](https://github.com/KaririCode-PHP/transformer/issues/9)).
 
-## [3.0.0] — 2026-11-28
+## [3.0.0] — 2026-12-07
 
 A new line, built from the September 2026 component tarball (32 rules,
 ARFA 1.3; never published) and brought to KaririCode Specification

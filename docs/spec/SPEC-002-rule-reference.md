@@ -1,6 +1,6 @@
-# SPEC-002: KaririCode\Transformer 3.0 — Rule Reference
+# SPEC-002: KaririCode\Transformer 3.1 — Rule Reference
 
-- **Version:** 3.0.0
+- **Version:** 3.1.0
 - **Rules:** 32, all registered by alias in `InMemoryRuleRegistry::withDefaults()`
 
 Every rule returns values of types it does not handle unchanged, and

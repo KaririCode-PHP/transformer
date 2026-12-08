@@ -14,7 +14,8 @@ vulnerabilities. The fix timeline is agreed per report.
 
 | Version | Status |
 |---|---|
-| 3.0.0 | Supported once tagged; QD-V433 PASS (`docs/quality/QD-V433-COMPLIANCE.md`) |
+| 3.1.0 | Supported; QD-V433 PASS (`docs/quality/QD-V433-COMPLIANCE.md`) |
+| 3.0.0 | Fixes ship in 3.1.x; upgrading changes only rule maps that name a parameter their rule does not read, which now throw TRF_3407 |
 | 2.0.0 and earlier | Not supported; `mask` in 2.x shows short values unmasked and `csv_to_array` can throw for input (see CHANGELOG, Fixed) |
 
 ## Threat Model

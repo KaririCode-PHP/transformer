@@ -1,6 +1,6 @@
-# SPEC-001: KaririCode\Transformer 3.0 — The Engine
+# SPEC-001: KaririCode\Transformer 3.1 — The Engine
 
-- **Version:** 3.0.0
+- **Version:** 3.1.0
 - **Standards:** KaririCode Specification V4.3.3; ARFA 1.3 level 1 (Structural); OWASP ASVS 5.0 level 2
 - **Error code block:** TRF 3400–3499 (ADR-004)
 
