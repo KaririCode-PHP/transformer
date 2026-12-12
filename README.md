@@ -89,7 +89,7 @@ declare(strict_types=1);
 
 use KaririCode\Transformer\Core\TransformerEngine;
 
-require __DIR__ . '/vendor/autoload.php';
+require 'vendor/autoload.php';
 
 $engine = new TransformerEngine();
 
@@ -156,6 +156,7 @@ data is read, so a misspelled alias or parameter name throws even for a
 field this input lacks:
 
 ```php
+// illustrative — shows the exception a misspelled parameter throws
 $engine->transform(['divider' => '-='], ['divider' => [['repeat', ['time' => 3]]]]);
 // InvalidRuleException: [TRF_3407] The rule "string.repeat" on field "divider"
 // has no parameter "time"; it takes "times", "separator".
@@ -223,6 +224,7 @@ parameters and output. Points worth knowing:
 ## Attributes
 
 ```php
+// illustrative — needs kariricode/property-inspector, the suggested implementation of the Inspection ports
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
 use KaririCode\PropertyInspector\Core\ReflectionPropertyInspector;
 use KaririCode\Transformer\Attribute\Transform;
@@ -264,6 +266,9 @@ copy. A property that a rule turns into another type must declare it
 `transformationCount()`.
 
 ```php
+use KaririCode\Transformer\Configuration\TransformerConfiguration;
+use KaririCode\Transformer\Core\TransformerEngine;
+
 $engine = new TransformerEngine(configuration: new TransformerConfiguration(trackTransformations: false));
 ```
 
@@ -273,6 +278,7 @@ Without tracking, values are transformed the same and no
 ## Integrations
 
 ```php
+// illustrative — needs kariricode/processor-pipeline and the other processors of the pipeline
 use KaririCode\ProcessorPipeline\Pipeline\Pipeline;
 
 // kariricode/processor-pipeline 2, or anything that takes a contract Processor
