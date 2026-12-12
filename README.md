@@ -29,6 +29,7 @@ down wrongly is the application's mistake and throws a coded exception.
 - [Attributes](#attributes)
 - [Results](#results)
 - [Integrations](#integrations)
+- [Limits](#limits)
 - [Errors](#errors)
 - [Conformance](#conformance)
 - [Compatibility](#compatibility)
@@ -304,6 +305,13 @@ registry, the engine and the `AttributeTransformer` (bind a
 receives a `TransformationStartedEvent` (field paths) and a
 `TransformationCompletedEvent` (result, duration in ms); the result
 holds the input, so redact it before logging.
+
+## Limits
+
+- Case conversion splits words by letter case: mixed acronyms with lower-case letters are not split as a human would ("IPv6Address" becomes I, Pv6, Address) ([ADR-005](docs/adr/ADR-005-case-conversion-by-words.md)).
+- Rule definitions are resolved on every call; there is no compiled plan ([ADR-001](docs/adr/ADR-001-rules-registry-and-definitions.md)).
+- What a rule cannot convert without loss comes out as it went in, never as a guess; the record of changes shows which values changed ([ADR-008](docs/adr/ADR-008-lossless-conversions.md)).
+- Attributes need an implementation of the Inspection ports, such as kariricode/property-inspector ([ADR-003](docs/adr/ADR-003-attributes-through-the-inspection-ports.md)).
 
 ## Errors
 
