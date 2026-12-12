@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Result;
 
+use KaririCode\Contract\Result\TransformationResult as TransformationResultContract;
 use KaririCode\Transformer\Core\DataPath;
 
 // ── Result: TransformationResult ─────────────────────────────────────
@@ -29,11 +30,12 @@ use KaririCode\Transformer\Core\DataPath;
  *     $result->get('name');                // 'first-name'
  *     $result->transformationsFor('name'); // snake_case, then kebab_case
  *
- * References: ADR-002; SPEC-001 §6.
+ * References: ADR-002; SPEC-001 §6; kariricode/contract ADR-010 (it is
+ * the contract's TransformationResult, read through `$transformed`).
  *
  * @api
  */
-final readonly class TransformationResult
+final readonly class TransformationResult implements TransformationResultContract
 {
     /**
      * @param array<array-key, mixed> $original

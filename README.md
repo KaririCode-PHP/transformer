@@ -266,6 +266,8 @@ copy. A property that a rule turns into another type must declare it
 `transformations`: `get('settings.theme')`, `wasTransformed()`,
 `isFieldTransformed()`, `transformedFields()`, `transformationsFor()`,
 `transformationCount()`.
+It implements the kariricode/contract `Result\TransformationResult` (contract 2.13), so
+a consumer reads `$transformed` without depending on this package.
 
 ```php
 use KaririCode\Transformer\Configuration\TransformerConfiguration;

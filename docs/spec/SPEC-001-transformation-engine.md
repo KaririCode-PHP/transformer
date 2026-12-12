@@ -123,7 +123,7 @@ kariricode/exception and name types, never values.
 | Type | Content |
 |---|---|
 | `FieldTransformation` | `field`, `ruleName`, `before`, `after` |
-| `TransformationResult` | `original`, `transformed`, `transformations`; `get()`, `wasTransformed()`, `isFieldTransformed()`, `transformedFields()`, `transformationsFor()`, `transformationCount()` |
+| `TransformationResult` | `original`, `transformed`, `transformations`; `get()`, `wasTransformed()`, `isFieldTransformed()`, `transformedFields()`, `transformationsFor()`, `transformationCount()`; implements kariricode/contract `Result\TransformationResult` |
 
 Invariants:
 

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Tests\Unit\Result;
 
+use KaririCode\Contract\Result\TransformationResult as TransformationResultContract;
 use KaririCode\Transformer\Result\FieldTransformation;
 use KaririCode\Transformer\Result\TransformationResult;
 use PHPUnit\Framework\Attributes\CoversClass;
@@ -18,6 +19,15 @@ use PHPUnit\Framework\TestCase;
 #[CoversClass(FieldTransformation::class)]
 final class TransformationResultTest extends TestCase
 {
+    #[Test]
+    public function itIsTheContractResultAConsumerReads(): void
+    {
+        $read = static fn(TransformationResultContract $result): array => $result->transformed;
+
+        self::assertContains(TransformationResultContract::class, class_implements(TransformationResult::class));
+        self::assertSame(['name' => 'Ana'], $read(new TransformationResult(original: ['name' => 'ana'], transformed: ['name' => 'Ana'])));
+    }
+
     #[Test]
     public function anUnchangedResultReportsNoChange(): void
     {
