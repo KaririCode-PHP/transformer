@@ -31,6 +31,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['cnpj' => ['cnpj_to_digits']]
  *
  * References: IN RFB nº 2.229/2024 (alphanumeric CNPJ); ADR-008; SPEC-002 §7.
+ *
+ * @internal
  */
 final readonly class CnpjToDigitsRule implements TransformationRule, DeclaresParameters
 {

@@ -27,6 +27,8 @@ namespace KaririCode\Transformer\Result;
  *     $change->before;   // 'firstName'
  *
  * References: ADR-002; SPEC-001 §6.
+ *
+ * @api
  */
 final readonly class FieldTransformation
 {

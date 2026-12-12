@@ -25,6 +25,8 @@ namespace KaririCode\Transformer\Configuration;
  *     new TransformerEngine(configuration: new TransformerConfiguration(trackTransformations: false));
  *
  * References: ADR-002; SPEC-001 §8.
+ *
+ * @api
  */
 final readonly class TransformerConfiguration
 {

@@ -31,6 +31,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['checksum' => [['hash', ['algo' => 'sha256']]]]
  *
  * References: PHP hash_algos(); NIST FIPS 180-4; SPEC-002 §3.
+ *
+ * @internal
  */
 final readonly class HashRule implements TransformationRule, DeclaresParameters
 {

@@ -29,6 +29,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['palindrome_check' => ['reverse']]
  *
  * References: Unicode UAX #29 (grapheme clusters); SPEC-002 §1.
+ *
+ * @internal
  */
 final readonly class ReverseRule implements TransformationRule, DeclaresParameters
 {

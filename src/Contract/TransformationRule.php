@@ -38,6 +38,8 @@ namespace KaririCode\Transformer\Contract;
  *     }
  *
  * References: ADR-001; SPEC-001 §3.
+ *
+ * @api
  */
 interface TransformationRule
 {

@@ -61,6 +61,8 @@ use KaririCode\Transformer\Rule\Structure\UnflattenRule;
  *     $registry->register('collapse_dashes', new CollapseDashesRule());
  *
  * References: ADR-001; SPEC-002.
+ *
+ * @api
  */
 final class InMemoryRuleRegistry implements RuleRegistry
 {

@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\Words;
  *     ['class' => ['pascal_case']]
  *
  * References: ADR-005; SPEC-002 §1.
+ *
+ * @internal
  */
 final readonly class PascalCaseRule implements TransformationRule, DeclaresParameters
 {

@@ -35,6 +35,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['payload' => ['json_encode']]
  *
  * References: RFC 8259; ADR-008; SPEC-002 §2.
+ *
+ * @internal
  */
 final readonly class JsonEncodeRule implements TransformationRule, DeclaresParameters
 {

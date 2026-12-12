@@ -29,6 +29,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['cpf' => ['cpf_to_digits']]
  *
  * References: Receita Federal do Brasil, CPF; SPEC-002 §7.
+ *
+ * @internal
  */
 final readonly class CpfToDigitsRule implements TransformationRule, DeclaresParameters
 {

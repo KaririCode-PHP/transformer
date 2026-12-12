@@ -32,6 +32,8 @@ use KaririCode\Transformer\Core\NumericValue;
  *     ['amount_in_words' => ['number_to_words']]
  *
  * References: SPEC-002 §5.
+ *
+ * @internal
  */
 final readonly class NumberToWordsRule implements TransformationRule, DeclaresParameters
 {

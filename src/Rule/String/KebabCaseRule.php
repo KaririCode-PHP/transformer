@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\Words;
  *     ['slug' => ['kebab_case']]
  *
  * References: ADR-005; SPEC-002 §1.
+ *
+ * @internal
  */
 final readonly class KebabCaseRule implements TransformationRule, DeclaresParameters
 {

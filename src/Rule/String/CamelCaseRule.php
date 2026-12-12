@@ -31,6 +31,8 @@ use KaririCode\Transformer\Core\Words;
  *     ['field' => ['camel_case']]
  *
  * References: ADR-005; SPEC-002 §1.
+ *
+ * @internal
  */
 final readonly class CamelCaseRule implements TransformationRule, DeclaresParameters
 {

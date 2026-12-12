@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\DateValue;
  *     ['birth_date' => ['age']]; // '1990-03-07' → 36 on 2026-11-28
  *
  * References: ADR-008; SPEC-002 §4.
+ *
+ * @internal
  */
 final readonly class AgeRule implements TransformationRule, DeclaresParameters
 {

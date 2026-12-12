@@ -28,6 +28,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     IntegerParameter::atLeast($context, 'decimals', 2, 0);
  *
  * References: ADR-004; SPEC-001 §4.
+ *
+ * @api
  */
 final class IntegerParameter
 {

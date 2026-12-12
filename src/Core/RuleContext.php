@@ -30,6 +30,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     $context->intParameter('times'); // 3
  *
  * References: ADR-001; SPEC-001 §4.
+ *
+ * @api
  */
 final readonly class RuleContext implements TransformationContext
 {

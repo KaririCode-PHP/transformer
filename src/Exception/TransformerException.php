@@ -31,6 +31,8 @@ use Throwable;
  *     }
  *
  * References: ADR-004.
+ *
+ * @api
  */
 interface TransformerException extends Throwable
 {

@@ -32,6 +32,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['form' => ['unflatten']]
  *
  * References: ADR-008; SPEC-002 §6.
+ *
+ * @internal
  */
 final readonly class UnflattenRule implements TransformationRule, DeclaresParameters
 {

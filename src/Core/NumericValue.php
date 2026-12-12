@@ -26,6 +26,8 @@ namespace KaririCode\Transformer\Core;
  *     NumericValue::integer('1e3'); // 1000
  *
  * References: PHP manual, numeric strings; ADR-008; SPEC-002 §5.
+ *
+ * @api
  */
 final class NumericValue
 {

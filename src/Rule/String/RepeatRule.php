@@ -28,6 +28,8 @@ use KaririCode\Transformer\Core\IntegerParameter;
  *     ['divider' => [['repeat', ['times' => 3, 'separator' => ' ']]]]
  *
  * References: SPEC-002 §1.
+ *
+ * @internal
  */
 final readonly class RepeatRule implements TransformationRule, DeclaresParameters
 {
