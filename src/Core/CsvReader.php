@@ -32,6 +32,8 @@ namespace KaririCode\Transformer\Core;
  *     CsvReader::records("name,note\r\nAna,\"a, b\"\r\n", ',', '"'); // [['name', 'note'], ['Ana', 'a, b']]
  *
  * References: RFC 4180 §2; ADR-008; SPEC-002 §2.
+ *
+ * @api
  */
 final class CsvReader
 {

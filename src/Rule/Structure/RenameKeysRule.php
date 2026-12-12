@@ -30,6 +30,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['payload' => [['rename_keys', ['map' => ['e-mail' => 'email']]]]]
  *
  * References: SPEC-002 §6.
+ *
+ * @internal
  */
 final readonly class RenameKeysRule implements TransformationRule, DeclaresParameters
 {

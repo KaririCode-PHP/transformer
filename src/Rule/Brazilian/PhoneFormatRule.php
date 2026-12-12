@@ -31,6 +31,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['phone' => ['phone_format']]
  *
  * References: Anatel, Plano de Numeração; SPEC-002 §7.
+ *
+ * @internal
  */
 final readonly class PhoneFormatRule implements TransformationRule, DeclaresParameters
 {

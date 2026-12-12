@@ -27,6 +27,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['attachment' => ['base64_encode']]
  *
  * References: RFC 4648 §4; SPEC-002 §3.
+ *
+ * @internal
  */
 final readonly class Base64EncodeRule implements TransformationRule, DeclaresParameters
 {

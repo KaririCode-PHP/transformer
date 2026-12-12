@@ -30,6 +30,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['countries' => [['array_to_key_value', ['key' => 'code', 'value' => 'name']]]]
  *
  * References: PHP array_column(); ADR-008; SPEC-002 §2.
+ *
+ * @internal
  */
 final readonly class ArrayToKeyValueRule implements TransformationRule, DeclaresParameters
 {

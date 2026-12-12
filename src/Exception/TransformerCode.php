@@ -32,6 +32,8 @@ use KaririCode\Exception\ErrorCode;
  *     $error->errorCode === TransformerCode::UnknownRuleAlias; // [TRF_3402]
  *
  * References: ADR-004; kariricode/exception CODE-BLOCKS.md.
+ *
+ * @api
  */
 enum TransformerCode: int implements ErrorCode
 {

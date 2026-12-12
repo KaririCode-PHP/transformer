@@ -27,6 +27,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
  *     ['cep' => ['cep_to_digits']]
  *
  * References: Correios, CEP; SPEC-002 §7.
+ *
+ * @internal
  */
 final readonly class CepToDigitsRule implements TransformationRule, DeclaresParameters
 {

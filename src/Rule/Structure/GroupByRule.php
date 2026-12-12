@@ -31,6 +31,8 @@ use KaririCode\Transformer\Core\DataPath;
  *     ['orders' => [['group_by', ['field' => 'status']]]]
  *
  * References: SPEC-001 §4; SPEC-002 §6.
+ *
+ * @internal
  */
 final readonly class GroupByRule implements TransformationRule, DeclaresParameters
 {

@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\DateValue;
  *     ['published_at' => [['date_to_timestamp', ['format' => 'd/m/Y H:i', 'timezone' => 'America/Fortaleza']]]]
  *
  * References: ADR-008; SPEC-002 §4.
+ *
+ * @internal
  */
 final readonly class DateToTimestampRule implements TransformationRule, DeclaresParameters
 {

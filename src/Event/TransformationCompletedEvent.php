@@ -31,6 +31,8 @@ use KaririCode\Transformer\Result\TransformationResult;
  *     };
  *
  * References: ADR-006; ARFA 1.3 P5.
+ *
+ * @api
  */
 final readonly class TransformationCompletedEvent
 {

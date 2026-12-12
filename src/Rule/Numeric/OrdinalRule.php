@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\NumericValue;
  *     ['position' => ['ordinal']]
  *
  * References: SPEC-002 §5.
+ *
+ * @internal
  */
 final readonly class OrdinalRule implements TransformationRule, DeclaresParameters
 {

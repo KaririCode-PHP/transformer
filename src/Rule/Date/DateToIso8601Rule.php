@@ -32,6 +32,8 @@ use KaririCode\Transformer\Core\DateValue;
  *     ['birth' => [['date_to_iso8601', ['timezone' => 'America/Sao_Paulo']]]]
  *
  * References: ISO 8601-1:2019; RFC 3339; ADR-008; SPEC-002 §4.
+ *
+ * @internal
  */
 final readonly class DateToIso8601Rule implements TransformationRule, DeclaresParameters
 {

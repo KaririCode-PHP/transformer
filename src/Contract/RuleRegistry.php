@@ -25,6 +25,8 @@ namespace KaririCode\Transformer\Contract;
  *     $rule = $registry->resolve('collapse_dashes');
  *
  * References: ADR-001; SPEC-002.
+ *
+ * @api
  */
 interface RuleRegistry
 {

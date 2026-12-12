@@ -32,6 +32,8 @@ use KaririCode\Transformer\Core\NumericValue;
  *     ['conversion' => [['percentage', ['decimals' => 1, 'dec_point' => ',']]]]
  *
  * References: PHP number_format(); SPEC-002 §5.
+ *
+ * @api
  */
 final readonly class PercentageRule implements TransformationRule, DeclaresParameters
 {

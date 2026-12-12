@@ -27,6 +27,8 @@ namespace KaririCode\Transformer\Result;
  *     $transformed->result->transformedFields(); // ['cpf', 'phone']
  *
  * References: ADR-003.
+ *
+ * @api
  */
 final readonly class TransformedObject
 {

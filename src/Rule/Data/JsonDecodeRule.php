@@ -32,6 +32,8 @@ use KaririCode\Transformer\Core\IntegerParameter;
  *     ['settings' => ['json_decode']]
  *
  * References: RFC 8259; ADR-008; SPEC-002 §2.
+ *
+ * @internal
  */
 final readonly class JsonDecodeRule implements TransformationRule, DeclaresParameters
 {

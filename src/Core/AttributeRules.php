@@ -30,6 +30,8 @@ use KaririCode\Transformer\Attribute\Transform;
  *     $engine->transform($rules->values(), $rules->fieldRules());
  *
  * References: kariricode/contract ADR-007 (Inspection); ADR-003.
+ *
+ * @api
  */
 final class AttributeRules implements PropertyAttributeHandler
 {

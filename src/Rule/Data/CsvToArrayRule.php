@@ -35,6 +35,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['import' => [['csv_to_array', ['separator' => ';']]]]
  *
  * References: RFC 4180; ADR-008; SPEC-002 §2.
+ *
+ * @internal
  */
 final readonly class CsvToArrayRule implements TransformationRule, DeclaresParameters
 {

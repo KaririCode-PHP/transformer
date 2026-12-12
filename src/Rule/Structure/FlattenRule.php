@@ -31,6 +31,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *     ['settings' => ['flatten']]
  *
  * References: ADR-008; SPEC-002 §6.
+ *
+ * @internal
  */
 final readonly class FlattenRule implements TransformationRule, DeclaresParameters
 {

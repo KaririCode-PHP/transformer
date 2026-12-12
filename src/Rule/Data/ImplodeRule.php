@@ -30,6 +30,8 @@ use Stringable;
  *     ['tags' => [['implode', ['separator' => ', ']]]]
  *
  * References: SPEC-002 §2.
+ *
+ * @internal
  */
 final readonly class ImplodeRule implements TransformationRule, DeclaresParameters
 {

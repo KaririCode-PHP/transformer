@@ -30,6 +30,8 @@ use KaririCode\Transformer\Exception\UnsupportedInputException;
  *     new Pipeline([new TransformationProcessor($engine, ['cpf' => ['cpf_to_digits']]), $next]);
  *
  * References: kariricode/contract Processor and Transformer; ADR-006.
+ *
+ * @api
  */
 final readonly class TransformationProcessor implements Processor, Transformer
 {

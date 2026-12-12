@@ -28,6 +28,8 @@ namespace KaririCode\Transformer\Contract;
  *     $header = $context->boolParameter('header', true);
  *
  * References: ADR-001; SPEC-001 §4.
+ *
+ * @api
  */
 interface TransformationContext
 {

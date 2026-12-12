@@ -40,6 +40,8 @@ use KaririCode\Transformer\Exception\ConfigurationException;
  *     $engine = $container->get(TransformerEngine::class);
  *
  * References: kariricode/contract DI\ServiceProvider; ADR-006.
+ *
+ * @api
  */
 final readonly class TransformerServiceProvider implements ServiceProvider
 {

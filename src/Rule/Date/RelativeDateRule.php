@@ -32,6 +32,8 @@ use KaririCode\Transformer\Core\DateValue;
  *     ['commented_at' => ['relative_date']]
  *
  * References: ADR-008; SPEC-002 §4.
+ *
+ * @internal
  */
 final readonly class RelativeDateRule implements TransformationRule, DeclaresParameters
 {

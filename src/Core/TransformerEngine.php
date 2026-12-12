@@ -47,6 +47,8 @@ use KaririCode\Transformer\Result\TransformationResult;
  *     $result->transformed; // ['column' => 'first_name', 'cpf' => '12345678909']
  *
  * References: ADR-001; ADR-002; ADR-006; ADR-009; SPEC-001.
+ *
+ * @api
  */
 final readonly class TransformerEngine
 {

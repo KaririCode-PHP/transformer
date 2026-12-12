@@ -30,6 +30,8 @@ use KaririCode\Transformer\Core\DataPath;
  *     $result->transformationsFor('name'); // snake_case, then kebab_case
  *
  * References: ADR-002; SPEC-001 §6.
+ *
+ * @api
  */
 final readonly class TransformationResult
 {

@@ -33,6 +33,8 @@ use KaririCode\Transformer\Core\NumericValue;
  *     ['price' => [['currency_format', ['prefix' => 'R$ ', 'dec_point' => ',', 'thousands' => '.']]]]
  *
  * References: PHP number_format(); SPEC-002 §5.
+ *
+ * @internal
  */
 final readonly class CurrencyFormatRule implements TransformationRule, DeclaresParameters
 {
