@@ -96,7 +96,7 @@
             "error-code-range": "TRF 3400–3499"
         },
         "branch-alias": {
-            "dev-main": "3.x-dev"
+            "dev-main": "4.x-dev"
         }
     }
 }

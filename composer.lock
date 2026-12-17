@@ -4,7 +4,7 @@
         "Read more about it at https://getcomposer.org/doc/01-basic-usage.md#installing-dependencies",
         "This file is @generated automatically"
     ],
-    "content-hash": "6fffe5701eb897a6766f8cbdb8219f54",
+    "content-hash": "bcf7aef3674564fcb187a4aa2f0db195",
     "packages": [
         {
             "name": "kariricode/contract",
