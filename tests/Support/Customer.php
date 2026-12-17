@@ -5,7 +5,7 @@ declare(strict_types=1);
 namespace KaririCode\Transformer\Tests\Support;
 
 use KaririCode\Transformer\Attribute\Transform;
-use KaririCode\Transformer\Rule\String\MaskRule;
+use KaririCode\Transformer\Core\Rule\String\MaskRule;
 
 // ── Support: Customer ────────────────────────────────────────────────
 // A readonly DTO with #[Transform], as an application writes one.

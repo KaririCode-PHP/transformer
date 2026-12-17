@@ -7,7 +7,7 @@ namespace KaririCode\Transformer\Core;
 use KaririCode\Contract\Inspection\PropertyChangeApplier;
 use KaririCode\Contract\Inspection\PropertyInspector;
 use KaririCode\Transformer\Attribute\Transform;
-use KaririCode\Transformer\Result\TransformedObject;
+use KaririCode\Transformer\Core\Result\TransformedObject;
 
 // ── Core: AttributeTransformer ───────────────────────────────────────
 // Transforms an object by the #[Transform] attributes on its properties.
