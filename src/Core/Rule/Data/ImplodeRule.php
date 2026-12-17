@@ -46,7 +46,6 @@ final readonly class ImplodeRule implements TransformationRule, DeclaresParamete
 
         $items = [];
 
-        /** @var mixed $item */
         foreach ($value as $item) {
             if (!is_int($item) && !is_float($item) && !is_string($item) && !$item instanceof Stringable) {
                 return $value;

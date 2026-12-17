@@ -42,7 +42,7 @@ final readonly class FlattenRule implements TransformationRule, DeclaresParamete
         $separator = $context->stringParameter('separator', '.');
 
         if ($separator === '') {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'separator', expected: 'a non-empty string');
+            throw InvalidRuleException::separatorEmpty($context->field);
         }
 
         return is_array($value) ? self::leaves(array: $value, prefix: null, separator: $separator) ?? $value : $value;
@@ -63,7 +63,7 @@ final readonly class FlattenRule implements TransformationRule, DeclaresParamete
     {
         $leaves = [];
 
-        /** @var mixed $item */
+        /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         foreach ($array as $key => $item) {
             $path = $prefix === null ? (string) $key : $prefix . $separator . $key;
             $part = is_array($item) && $item !== [] ? self::leaves(array: $item, prefix: $path, separator: $separator) : [$path => $item];

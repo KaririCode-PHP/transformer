@@ -115,7 +115,7 @@ final class TransformerEngineTest extends TestCase
             self::assertSame('[TRF_3402] No rule is registered under the alias "snake_cse".', $exception->getMessage());
         }
 
-        $this->expectExceptionObject(InvalidRuleException::invalidDefinition(field: 'nick', reason: 'the rules of a field are a list'));
+        $this->expectExceptionObject(InvalidRuleException::rulesNotAList('nick'));
         $engine->transform([], ['nick' => 'snake_case']);
     }
 
@@ -193,17 +193,17 @@ final class TransformerEngineTest extends TestCase
             self::fail('A misspelled parameter was accepted.');
         } catch (InvalidRuleException $exception) {
             self::assertSame(TransformerCode::UnknownRuleParameter, $exception->errorCode);
-            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" has no parameter "time"; it takes "times", "separator".', $exception->getMessage());
+            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" was given a parameter it does not take; it takes "times", "separator".', $exception->getMessage());
         }
 
         try {
             $engine->transform(['divider' => '-='], ['divider' => [['repeat', ['times' => 2, 'sep' => '|']]]]);
             self::fail('A misspelled second parameter was accepted.');
         } catch (InvalidRuleException $exception) {
-            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" has no parameter "sep"; it takes "times", "separator".', $exception->getMessage());
+            self::assertSame('[TRF_3407] The rule "string.repeat" on field "divider" was given a parameter it does not take; it takes "times", "separator".', $exception->getMessage());
         }
 
-        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'column', rule: 'string.snake_case', parameter: 'locale', known: []));
+        $this->expectExceptionObject(InvalidRuleException::parameterNotTaken(field: 'column', ruleName: 'string.snake_case', known: []));
         $engine->transform(['column' => 'firstName'], ['column' => [[new SnakeCaseRule(), ['locale' => 'pt_BR']]]]);
     }
 
@@ -230,7 +230,7 @@ final class TransformerEngineTest extends TestCase
 
         self::assertSame(['name' => 'A.L'], $engine->transform(['name' => 'Ana Lima'], ['name' => [[$initials, ['separator' => '.']]]])->transformed);
 
-        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'name', rule: 'app.initials', parameter: 'glue', known: ['separator']));
+        $this->expectExceptionObject(InvalidRuleException::parameterNotTaken(field: 'name', ruleName: 'app.initials', known: ['separator']));
         $engine->transform(['name' => 'Ana Lima'], ['name' => [[$initials, ['glue' => '.']]]]);
     }
 

@@ -45,7 +45,7 @@ final readonly class MaskRule implements TransformationRule, DeclaresParameters
         $char = $context->stringParameter('char', '*');
 
         if (mb_strlen($char, 'UTF-8') !== 1) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'char', expected: 'one character', given: var_export($char, true));
+            throw InvalidRuleException::maskCharInvalid($context->field);
         }
 
         if (!is_string($value)) {

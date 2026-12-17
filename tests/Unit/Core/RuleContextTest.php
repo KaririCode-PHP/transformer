@@ -196,7 +196,7 @@ final class RuleContextTest extends TestCase
 
         foreach ([
             [static fn(): mixed => DateValue::zone(new RuleContext(field: 'd', parameters: ['timezone' => ''])), 'must be a time zone identifier.'],
-            [static fn(): mixed => DateValue::zone(new RuleContext(field: 'd', parameters: ['timezone' => 'Mars/Olympus'])), "must be a time zone identifier, 'Mars/Olympus' given."],
+            [static fn(): mixed => DateValue::zone(new RuleContext(field: 'd', parameters: ['timezone' => 'Mars/Olympus'])), 'must be a time zone identifier.'],
             [static fn(): mixed => DateValue::now(new RuleContext(field: 'd', parameters: ['now' => '2026-11-28']), new DateTimeZone('UTC')), 'must be a DateTimeInterface, string given.'],
             [static fn(): mixed => DateValue::now(new RuleContext(field: 'd', parameters: ['now' => null]), new DateTimeZone('UTC')), 'must be a DateTimeInterface, null given.'],
         ] as [$read, $ending]) {
@@ -220,10 +220,10 @@ final class RuleContextTest extends TestCase
         self::assertSame(2_147_483_647, IntegerParameter::depth(new RuleContext(parameters: ['depth' => 2_147_483_647])));
 
         foreach ([
-            [static fn(): int => IntegerParameter::atLeast(context: new RuleContext(field: 'f', parameters: ['times' => -1]), name: 'times', default: 3, minimum: 0), 'must be an integer of 0 or more, -1 given.'],
-            [static fn(): int => IntegerParameter::atLeast(context: new RuleContext(field: 'f', parameters: ['depth' => 0]), name: 'depth', default: 3, minimum: 1), 'must be an integer of 1 or more, 0 given.'],
-            [static fn(): int => IntegerParameter::depth(new RuleContext(field: 'f', parameters: ['depth' => 0])), 'must be an integer from 1 to 2147483647, 0 given.'],
-            [static fn(): int => IntegerParameter::depth(new RuleContext(field: 'f', parameters: ['depth' => 2_147_483_648])), 'must be an integer from 1 to 2147483647, 2147483648 given.'],
+            [static fn(): int => IntegerParameter::atLeast(context: new RuleContext(field: 'f', parameters: ['times' => -1]), name: 'times', default: 3, minimum: 0), 'must be an integer of 0 or more.'],
+            [static fn(): int => IntegerParameter::atLeast(context: new RuleContext(field: 'f', parameters: ['depth' => 0]), name: 'depth', default: 3, minimum: 1), 'must be an integer of 1 or more.'],
+            [static fn(): int => IntegerParameter::depth(new RuleContext(field: 'f', parameters: ['depth' => 0])), 'must be an integer from 1 to 2147483647.'],
+            [static fn(): int => IntegerParameter::depth(new RuleContext(field: 'f', parameters: ['depth' => 2_147_483_648])), 'must be an integer from 1 to 2147483647.'],
         ] as [$read, $ending]) {
             try {
                 $read();

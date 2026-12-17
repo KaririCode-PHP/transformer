@@ -75,7 +75,6 @@ final readonly class NumberToWordsRule implements TransformationRule, DeclaresPa
         $rest = $number;
 
         foreach (self::SCALES as $scale => $name) {
-            /** @var int<0, 999> $group */
             $group = $rest % 1000;
             $rest = intdiv($rest, 1000);
 

@@ -48,7 +48,7 @@ final readonly class CsvToArrayRule implements TransformationRule, DeclaresParam
         $header = $context->boolParameter('header', true);
 
         if ($separator === $enclosure) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'enclosure', expected: 'a character other than the separator');
+            throw InvalidRuleException::enclosureSameAsSeparator($context->field);
         }
 
         $records = is_string($value) ? CsvReader::records(csv: $value, separator: $separator, enclosure: $enclosure) : null;
@@ -72,7 +72,7 @@ final readonly class CsvToArrayRule implements TransformationRule, DeclaresParam
 
         return strlen($character) === 1 && $character !== "\r" && $character !== "\n"
             ? $character
-            : throw InvalidRuleException::invalidParameter(field: $context->field, parameter: $name, expected: 'one single-byte character other than a line break', given: var_export($character, true));
+            : throw InvalidRuleException::csvCharacterInvalid(field: $context->field, parameter: $name);
     }
 
     /**

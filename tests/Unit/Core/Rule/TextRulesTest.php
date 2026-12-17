@@ -149,12 +149,12 @@ final class TextRulesTest extends RuleTestCase
     public static function misconfigurations(): iterable
     {
         $invalid = TransformerCode::InvalidRuleParameter;
-        yield 'mask keep_start negative' => [$invalid, new MaskRule(), ['keep_start' => -1], 'must be an integer of 0 or more, -1 given.'];
-        yield 'mask keep_end negative' => [$invalid, new MaskRule(), ['keep_end' => -1], 'must be an integer of 0 or more, -1 given.'];
+        yield 'mask keep_start negative' => [$invalid, new MaskRule(), ['keep_start' => -1], 'must be an integer of 0 or more.'];
+        yield 'mask keep_end negative' => [$invalid, new MaskRule(), ['keep_end' => -1], 'must be an integer of 0 or more.'];
         yield 'mask keep_end not an integer' => [$invalid, new MaskRule(), ['keep_end' => '4'], 'must be an integer, string given.'];
-        yield 'mask char of two characters' => [$invalid, new MaskRule(), ['char' => '**'], "must be one character, '**' given."];
-        yield 'mask char empty' => [$invalid, new MaskRule(), ['char' => ''], "must be one character, '' given."];
-        yield 'repeat times negative' => [$invalid, new RepeatRule(), ['times' => -2], 'must be an integer of 0 or more, -2 given.'];
+        yield 'mask char of two characters' => [$invalid, new MaskRule(), ['char' => '**'], 'must be one character.'];
+        yield 'mask char empty' => [$invalid, new MaskRule(), ['char' => ''], 'must be one character.'];
+        yield 'repeat times negative' => [$invalid, new RepeatRule(), ['times' => -2], 'must be an integer of 0 or more.'];
         yield 'repeat separator not a string' => [$invalid, new RepeatRule(), ['separator' => 0], 'must be a string, int given.'];
     }
 
