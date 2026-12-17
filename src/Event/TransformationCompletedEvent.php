@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace KaririCode\Transformer\Event;
 
-use KaririCode\Transformer\Result\TransformationResult;
+use KaririCode\Transformer\Core\Result\TransformationResult;
 
 // ── Event: TransformationCompletedEvent ──────────────────────────────
 // Reports a finished transformation and how long it took.

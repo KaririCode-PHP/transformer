@@ -12,8 +12,8 @@ use KaririCode\Transformer\Contract\TransformationRule;
 use KaririCode\Transformer\Event\TransformationCompletedEvent;
 use KaririCode\Transformer\Event\TransformationStartedEvent;
 use KaririCode\Transformer\Exception\InvalidRuleException;
-use KaririCode\Transformer\Result\FieldTransformation;
-use KaririCode\Transformer\Result\TransformationResult;
+use KaririCode\Transformer\Core\Result\FieldTransformation;
+use KaririCode\Transformer\Core\Result\TransformationResult;
 
 // ── Core: TransformerEngine ──────────────────────────────────────────
 // Runs the rules of each field in order and keeps a record of what changed.

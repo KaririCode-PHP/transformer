@@ -51,7 +51,7 @@ final class ArfaConformanceTest extends TestCase
     private const array OBJECT_PARAMETERS = [
         'KaririCode\Transformer\Core\AttributeRules::handleAttribute',
         'KaririCode\Transformer\Core\AttributeTransformer::transform',
-        'KaririCode\Transformer\Result\TransformedObject::__construct',
+        'KaririCode\Transformer\Core\Result\TransformedObject::__construct',
     ];
 
     private const int MARKER_WIDTH = 72;
@@ -81,7 +81,7 @@ final class ArfaConformanceTest extends TestCase
         'Configuration/TransformerConfiguration.php',
         'Core/RuleContext.php',
         'Event/TransformationCompletedEvent.php', 'Event/TransformationStartedEvent.php',
-        'Result/FieldTransformation.php', 'Result/TransformationResult.php', 'Result/TransformedObject.php',
+        'Core/Result/FieldTransformation.php', 'Core/Result/TransformationResult.php', 'Core/Result/TransformedObject.php',
     ];
 
     /** Where each kariricode/contract and kariricode/exception namespace may be imported (§31). */
@@ -91,7 +91,7 @@ final class ArfaConformanceTest extends TestCase
         'KaririCode\\Contract\\DI' => ['Provider/'],
         'KaririCode\\Contract\\Processor' => ['Integration/'],
         'KaririCode\\Contract\\Transformer' => ['Integration/'],
-        'KaririCode\\Contract\\Result' => ['Result/TransformationResult.php'],
+        'KaririCode\\Contract\\Result' => ['Core/Result/TransformationResult.php'],
     ];
 
     // ── Files ────────────────────────────────────────────────────────────
@@ -485,7 +485,7 @@ final class ArfaConformanceTest extends TestCase
         $rules = 0;
 
         foreach (self::sourceFiles() as $relative => $code) {
-            if (str_starts_with($relative, 'Rule/')) {
+            if (str_starts_with($relative, 'Core/Rule/')) {
                 ++$rules;
                 $type = self::reflect($relative);
                 self::assertTrue($type->isFinal() && $type->isReadOnly(), $relative);

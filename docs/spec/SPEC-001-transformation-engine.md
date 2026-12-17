@@ -20,13 +20,13 @@ src/
 ├── Configuration/  TransformerConfiguration
 ├── Contract/       TransformationRule, DeclaresParameters, TransformationContext, RuleRegistry
 ├── Core/           TransformerEngine, RuleContext, InMemoryRuleRegistry, AttributeTransformer, AttributeRules;
-│                   DataPath, NumericValue, DateValue, IntegerParameter, Words, CsvReader (shared by rules)
+│   │               DataPath, NumericValue, DateValue, IntegerParameter, Words, CsvReader (shared by rules)
+│   ├── Result/     TransformationResult, FieldTransformation, TransformedObject
+│   └── Rule/       32 rules in Brazilian, Data, Date, Encoding, Numeric, String, Structure
 ├── Event/          TransformationStartedEvent, TransformationCompletedEvent
 ├── Exception/      TransformerCode, the marker TransformerException and three final exceptions
 ├── Integration/    TransformationProcessor (kariricode/contract Processor and Transformer)
-├── Provider/       TransformerServiceProvider (kariricode/contract ServiceProvider)
-├── Result/         TransformationResult, FieldTransformation, TransformedObject
-└── Rule/           32 rules in Brazilian, Data, Date, Encoding, Numeric, String, Structure
+└── Provider/       TransformerServiceProvider (kariricode/contract ServiceProvider)
 ```
 
 ```
@@ -123,7 +123,7 @@ kariricode/exception and name types, never values.
 | Type | Content |
 |---|---|
 | `FieldTransformation` | `field`, `ruleName`, `before`, `after` |
-| `TransformationResult` | `original`, `transformed`, `transformations`; `get()`, `wasTransformed()`, `isFieldTransformed()`, `transformedFields()`, `transformationsFor()`, `transformationCount()`; implements kariricode/contract `Result\TransformationResult` |
+| `TransformationResult` | `original`, `transformed`, `transformations`; `get()`, `wasTransformed()`, `isFieldTransformed()`, `transformedFields()`, `transformationsFor()`, `transformationCount()`; implements kariricode/contract `Core\Result\TransformationResult` |
 
 Invariants:
 
@@ -191,8 +191,8 @@ original instance is returned and the applier is not called.
 | src/Exception | 5 |
 | src/Integration | 1 |
 | src/Provider | 1 |
-| src/Result | 3 |
-| src/Rule | 32 |
+| src/Core/Result | 3 |
+| src/Core/Rule | 32 |
 | tests/Unit | 11 |
 | tests/Integration | 1 |
 | tests/Conformance | 2 |
