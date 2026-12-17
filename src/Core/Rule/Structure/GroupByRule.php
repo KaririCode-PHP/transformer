@@ -47,13 +47,11 @@ final readonly class GroupByRule implements TransformationRule, DeclaresParamete
 
         $groups = [];
 
-        /** @var mixed $record */
         foreach ($value as $record) {
             if (!is_array($record)) {
                 return $value;
             }
 
-            /** @var mixed $key */
             $key = DataPath::value($record, $field);
 
             if (!is_int($key) && !is_string($key)) {

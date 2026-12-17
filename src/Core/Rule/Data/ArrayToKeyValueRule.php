@@ -45,7 +45,6 @@ final readonly class ArrayToKeyValueRule implements TransformationRule, Declares
             return $value;
         }
 
-        /** @var mixed $record */
         foreach ($value as $record) {
             if (!is_array($record) || !array_key_exists($valueField, $record) || !self::isKey($record[$keyField] ?? null)) {
                 return $value;

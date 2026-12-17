@@ -30,6 +30,9 @@ kariricode/contract container ─► TransformerServiceProvider: registry, engin
 | [ADR-007](adr/ADR-007-toolchain-through-kcode.md) | Quality gates through KaririCode Devkit |
 | [ADR-008](adr/ADR-008-lossless-conversions.md) | Lossless conversions: RFC 4180 CSV, structures, JSON, strict dates, masking, the alphanumeric CNPJ |
 | [ADR-009](adr/ADR-009-declared-parameter-names.md) | Rules declare the parameter names they read; the engine refuses any other |
+| [ADR-010](adr/ADR-010-specification-4.8.1-failures-and-a-transform-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a transform lane |
 | [SPEC-001](spec/SPEC-001-transformation-engine.md) | The engine: rules, context, definitions, results, attributes, configuration |
 | [SPEC-002](spec/SPEC-002-rule-reference.md) | The 32 rules |
+| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 4.1.0 against Specification 4.8.1 |
+| [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Measured gate results of 4.0.0 against Specification 4.6 |
 | [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) | Quality record against Spec V4.3.3 |

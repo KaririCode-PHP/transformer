@@ -39,7 +39,7 @@ final class IntegerParameter
 
         return $value >= $minimum
             ? $value
-            : throw InvalidRuleException::invalidParameter(field: $context->field, parameter: $name, expected: "an integer of {$minimum} or more", given: (string) $value);
+            : throw InvalidRuleException::parameterBelowMinimum(field: $context->field, parameter: $name, minimum: $minimum);
     }
 
     /**
@@ -54,6 +54,6 @@ final class IntegerParameter
 
         return $depth >= 1 && $depth <= 2_147_483_647
             ? $depth
-            : throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'depth', expected: 'an integer from 1 to 2147483647', given: (string) $depth);
+            : throw InvalidRuleException::depthOutOfRange($context->field);
     }
 }

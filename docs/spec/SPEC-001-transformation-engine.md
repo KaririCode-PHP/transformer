@@ -107,16 +107,21 @@ even for a field the input lacks (ADR-009).
 |---|---|---|---|---|
 | 3401 | InvalidRuleException | Configuration | duplicateAlias | an alias is registered twice |
 | 3402 | InvalidRuleException | Configuration | unknownAlias | a definition names no registered rule |
-| 3403 | InvalidRuleException | Configuration | invalidDefinition, emptyAlias | a malformed definition or an empty alias |
+| 3403 | InvalidRuleException | Configuration | rulesNotAList, ruleMalformed, ruleNameMissing, ruleParametersNotAMap, emptyAlias | a malformed definition or an empty alias |
 | 3404 | InvalidRuleException | Configuration | missingParameter | a required parameter is absent |
-| 3405 | InvalidRuleException | Configuration | invalidParameter | a parameter has the wrong type or value |
+| 3405 | InvalidRuleException | Configuration | parameterNotAnInteger, parameterNotANumber, parameterNotAString, parameterNotABoolean, parameterNotAnArray, parameterBelowMinimum, nowNotADate, depthOutOfRange, separatorEmpty, renameMapInvalid, enclosureSameAsSeparator, csvCharacterInvalid, timezoneInvalid, maskCharInvalid, jsonFlagsPartialOutput, hashAlgorithmUnknown | a parameter has the wrong type or value |
 | 3406 | InvalidRuleException | Configuration | namedArguments | `#[Transform]` received named arguments |
-| 3407 | InvalidRuleException | Configuration | unknownParameter | a definition passes a parameter name the rule does not declare |
+| 3407 | InvalidRuleException | Configuration | parameterNotTaken | a definition passes a parameter name the rule does not declare |
 | 3420 | ConfigurationException | Configuration | invalidBinding | a container binding has the wrong type |
 | 3440 | UnsupportedInputException | Validation | notAnArray | the processor received something other than an array |
 
 Messages carry `[TRF_NNNN]`, quote identifiers through
-kariricode/exception and name types, never values.
+kariricode/exception and name types, never values. Each named constructor
+states one rule; `invalidDefinition()`, `invalidParameter()` and
+`unknownParameter()`, which take a text or repeat the name given, are
+deprecated until 5.0.0. A handler reads the typed properties: `$field`,
+`$parameter`, `$minimum`, `$givenType`, `$alias`, `$ruleName`, `$known`,
+`$attribute`, `$names`, `$serviceId`, `$resolvedType` (ADR-010).
 
 ## 6. Results and Modifications
 

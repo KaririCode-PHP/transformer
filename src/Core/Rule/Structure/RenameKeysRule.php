@@ -41,17 +41,17 @@ final readonly class RenameKeysRule implements TransformationRule, DeclaresParam
         $map = $context->arrayParameter('map');
 
         if ($map === [] || !array_all($map, static fn(mixed $name): bool => is_int($name) || is_string($name))) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'map', expected: 'a non-empty map of keys to new names');
+            throw InvalidRuleException::renameMapInvalid($context->field);
         }
 
         if (!is_array($value)) {
             return $value;
         }
 
-        /** @var array<array-key, int|string> $map */
+        /** @var array<array-key, int|string> $map the analysers do not narrow the values of an array from array_all() over them (E-077) */
         $renamed = [];
 
-        /** @var mixed $item */
+        /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         foreach ($value as $key => $item) {
             $name = $map[$key] ?? $key;
 

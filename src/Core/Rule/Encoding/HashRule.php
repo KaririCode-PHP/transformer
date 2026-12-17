@@ -43,7 +43,7 @@ final readonly class HashRule implements TransformationRule, DeclaresParameters
         $algorithm = strtolower($name);
 
         if (!in_array(needle: $algorithm, haystack: hash_algos(), strict: true)) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'algo', expected: 'an algorithm hash_algos() lists', given: var_export($name, true));
+            throw InvalidRuleException::hashAlgorithmUnknown($context->field);
         }
 
         return is_string($value) ? hash($algorithm, $value) : $value;

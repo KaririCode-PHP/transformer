@@ -43,7 +43,7 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
         $separator = $context->stringParameter('separator', '.');
 
         if ($separator === '') {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'separator', expected: 'a non-empty string');
+            throw InvalidRuleException::separatorEmpty($context->field);
         }
 
         if (!is_array($value)) {
@@ -52,7 +52,7 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
 
         $tree = [];
 
-        /** @var mixed $item */
+        /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         foreach ($value as $key => $item) {
             $tree = self::put(tree: $tree, segments: explode($separator, (string) $key), item: $item);
 
@@ -85,7 +85,7 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
             return array_key_exists($segment, $tree) ? null : $tree + [$segment => $item];
         }
 
-        /** @var mixed $branch */
+        /** @var mixed $branch Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         $branch = $tree[$segment] ?? [];
         $branch = is_array($branch) ? self::put(tree: $branch, segments: $rest, item: $item) : null;
 

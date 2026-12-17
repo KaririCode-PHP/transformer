@@ -47,7 +47,7 @@ final readonly class JsonEncodeRule implements TransformationRule, DeclaresParam
         $depth = IntegerParameter::depth($context);
 
         if (($flags & JSON_PARTIAL_OUTPUT_ON_ERROR) !== 0) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'flags', expected: 'flags without JSON_PARTIAL_OUTPUT_ON_ERROR, which writes null for what it cannot encode');
+            throw InvalidRuleException::jsonFlagsPartialOutput($context->field);
         }
 
         try {

@@ -1,0 +1,14 @@
+{
+    "schema_version": "1.0",
+    "php_version": "8.4.28",
+    "lanes": {
+        "transformer-transform/jit": {
+            "instructions": 156448442,
+            "ratio": null
+        },
+        "transformer-transform/opcache": {
+            "instructions": 198289416,
+            "ratio": null
+        }
+    }
+}

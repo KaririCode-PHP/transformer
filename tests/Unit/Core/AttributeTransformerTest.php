@@ -118,7 +118,7 @@ final class AttributeTransformerTest extends TestCase
             public string $divider = '-=';
         };
 
-        $this->expectExceptionObject(InvalidRuleException::unknownParameter(field: 'divider', rule: 'string.repeat', parameter: 'time', known: ['times', 'separator']));
+        $this->expectExceptionObject(InvalidRuleException::parameterNotTaken(field: 'divider', ruleName: 'string.repeat', known: ['times', 'separator']));
 
         (new AttributeTransformer(new TransformerEngine(), new ReflectionInspector(), new ReflectionApplier()))->transform($banner);
     }

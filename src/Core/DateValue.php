@@ -53,20 +53,20 @@ final class DateValue
     {
         $timezone = $context->stringParameter('timezone', 'UTC');
 
-        if ($timezone === '') {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'timezone', expected: 'a time zone identifier');
+        try {
+            if ($timezone !== '') {
+                return new DateTimeZone($timezone);
+            }
+        } catch (Exception) {
+            // A name DateTimeZone does not know fails like an empty one, below.
         }
 
-        try {
-            return new DateTimeZone($timezone);
-        } catch (Exception) {
-            throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'timezone', expected: 'a time zone identifier', given: var_export($timezone, true));
-        }
+        throw InvalidRuleException::timezoneInvalid($context->field);
     }
 
     public static function now(TransformationContext $context, DateTimeZone $zone): DateTimeImmutable
     {
-        /** @var mixed $now */
+        /** @var mixed $now Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         $now = $context->parameter('now');
 
         if ($now === null && !$context->hasParameter('now')) {
@@ -75,6 +75,6 @@ final class DateValue
 
         return $now instanceof DateTimeInterface
             ? DateTimeImmutable::createFromInterface($now)
-            : throw InvalidRuleException::invalidParameter(field: $context->field, parameter: 'now', expected: 'a DateTimeInterface', given: get_debug_type($now));
+            : throw InvalidRuleException::nowNotADate(field: $context->field, givenType: get_debug_type($now));
     }
 }

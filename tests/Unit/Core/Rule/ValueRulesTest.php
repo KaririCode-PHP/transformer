@@ -174,16 +174,16 @@ final class ValueRulesTest extends RuleTestCase
     {
         $invalid = TransformerCode::InvalidRuleParameter;
         yield 'date_to_timestamp format not a string' => [$invalid, new DateToTimestampRule(), ['format' => 1], 'must be a string, int given.'];
-        yield 'date_to_timestamp unknown time zone' => [$invalid, new DateToTimestampRule(), ['timezone' => 'Mars/Olympus'], "must be a time zone identifier, 'Mars/Olympus' given."];
+        yield 'date_to_timestamp unknown time zone' => [$invalid, new DateToTimestampRule(), ['timezone' => 'Mars/Olympus'], 'must be a time zone identifier.'];
         yield 'date_to_iso8601 empty time zone' => [$invalid, new DateToIso8601Rule(), ['timezone' => ''], 'must be a time zone identifier.'];
         yield 'date_to_iso8601 from not a string' => [$invalid, new DateToIso8601Rule(), ['from' => ['d/m/Y']], 'must be a string, array given.'];
         yield 'age now not a date' => [$invalid, new AgeRule(), ['now' => '2026-11-28'], 'must be a DateTimeInterface, string given.'];
         yield 'age from not a string' => [$invalid, new AgeRule(), ['from' => false], 'must be a string, bool given.'];
         yield 'relative_date now not a date' => [$invalid, new RelativeDateRule(), ['now' => 1_795_824_000], 'must be a DateTimeInterface, int given.'];
-        yield 'currency_format decimals negative' => [$invalid, new CurrencyFormatRule(), ['decimals' => -1], 'must be an integer of 0 or more, -1 given.'];
+        yield 'currency_format decimals negative' => [$invalid, new CurrencyFormatRule(), ['decimals' => -1], 'must be an integer of 0 or more.'];
         yield 'currency_format prefix not a string' => [$invalid, new CurrencyFormatRule(), ['prefix' => 1], 'must be a string, int given.'];
         yield 'currency_format suffix not a string' => [$invalid, new CurrencyFormatRule(), ['suffix' => null], 'must be a string, null given.'];
-        yield 'percentage decimals negative' => [$invalid, new PercentageRule(), ['decimals' => -1], 'must be an integer of 0 or more, -1 given.'];
+        yield 'percentage decimals negative' => [$invalid, new PercentageRule(), ['decimals' => -1], 'must be an integer of 0 or more.'];
         yield 'percentage decimals not an integer' => [$invalid, new PercentageRule(), ['decimals' => 1.0], 'must be an integer, float given.'];
         yield 'percentage thousands not a string' => [$invalid, new PercentageRule(), ['thousands' => 0], 'must be a string, int given.'];
     }

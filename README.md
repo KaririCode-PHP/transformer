@@ -6,6 +6,7 @@
 [![License](https://img.shields.io/badge/license-MIT-green)](LICENSE)
 [![ARFA](https://img.shields.io/badge/ARFA-1.3%20level%201-blue)](#conformance)
 [![ASVS](https://img.shields.io/badge/ASVS-5.0%20level%202-blue)](SECURITY.md)
+[![Spec](https://img.shields.io/badge/Spec-4.8.1-blue)](https://github.com/KaririCode-PHP/specification/releases/tag/v4.8.1)
 
 Transforms data with 32 rules, Brazilian documents included, per field or through attributes, recording every change.
 
@@ -161,7 +162,7 @@ field this input lacks:
 // illustrative — shows the exception a misspelled parameter throws
 $engine->transform(['divider' => '-='], ['divider' => [['repeat', ['time' => 3]]]]);
 // InvalidRuleException: [TRF_3407] The rule "string.repeat" on field "divider"
-// has no parameter "time"; it takes "times", "separator".
+// was given a parameter it does not take; it takes "times", "separator".
 ```
 
 Register your own rules under an alias:
@@ -323,17 +324,22 @@ rules and for the processor's input type; every exception implements
 
 | Code | Exception | Family | Meaning |
 |---|---|---|---|
-| 3401–3406 | InvalidRuleException | Configuration | duplicate or unknown alias, malformed definition, missing or invalid parameter, named attribute arguments |
+| 3401–3407 | InvalidRuleException | Configuration | duplicate or unknown alias, malformed definition, missing or invalid parameter, named attribute arguments, a parameter the rule does not take |
 | 3420 | ConfigurationException | Configuration | a container binding of the wrong type |
 | 3440 | UnsupportedInputException | Validation | the processor received something other than an array |
 
+Messages name fields, rules, parameters and types, never values. Each
+named constructor states one rule and sets typed data that a handler
+reads instead of the message: `$field`, `$parameter`, `$minimum`,
+`$givenType`, `$ruleName`, `$known`, `$alias`, `$serviceId`… (ADR-010).
+
 ## Conformance
 
-This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V460-COMPLIANCE](docs/quality/QD-V460-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
-| KaririCode Specification | 4.6.0 |
+| KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | TRF 3400–3499 |
@@ -344,7 +350,8 @@ This revision declares KaririCode Specification 4.6.0, ARFA 1.3 level 1 and ASVS
 |---|---|
 | Tests | unit, integration and conformance suites; 100 % of lines covered |
 | Static analysis | PHPStan level max (strict and PHPUnit rules), Psalm error level 1 |
-| Mutation testing | MSI recorded in [QD-V460](docs/quality/QD-V460-COMPLIANCE.md) |
+| Mutation testing | MSI recorded in [QD-V480](docs/quality/QD-V480-COMPLIANCE.md) |
+| Instruction counts | the transformation lane within 1% of its baseline (§13.4) |
 | Complexity | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4, cognitive ≤ 15 |
 
 The gates run through KaririCode Devkit (`kcode`); see
@@ -353,7 +360,7 @@ The gates run through KaririCode Devkit (`kcode`); see
 
 ## Compatibility
 
-The 31 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.6 §32.3). The 30 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
+The 31 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.8.1 §32.3). The 30 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
 ## Development
 
@@ -368,6 +375,7 @@ composer check     # every gate: style, static analysis, complexity, tests, muta
 composer test      # the test suites
 composer mutation  # mutation testing
 composer security  # Composer audit and the secret scan
+composer perf-cachegrind  # the instructions of a transformation, where Valgrind is installed (ADR-010)
 composer sbom      # CycloneDX SBOM
 ```
 
@@ -375,7 +383,8 @@ composer sbom      # CycloneDX SBOM
 
 - [SPEC-001: KaririCode\Transformer 3.1 — The Engine](docs/spec/SPEC-001-transformation-engine.md)
 - [SPEC-002: KaririCode\Transformer 3.1 — Rule Reference](docs/spec/SPEC-002-rule-reference.md)
-- [Architecture decision records](docs/adr) (9)
+- [Architecture decision records](docs/adr) (10)
+- [QD-V480-COMPLIANCE: kariricode/transformer](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/transformer](docs/quality/QD-V460-COMPLIANCE.md)
 - [QD-V433-COMPLIANCE: kariricode/transformer 3.1.0](docs/quality/QD-V433-COMPLIANCE.md)
 - [KaririCode\Transformer — Documentation](docs/README.md)
