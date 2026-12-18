@@ -309,6 +309,13 @@ receives a `TransformationStartedEvent` (field paths) and a
 `TransformationCompletedEvent` (result, duration in ms); the result
 holds the input, so redact it before logging.
 
+kariricode/framework 6.1 boots `TransformerServiceProvider` without being told: the
+package declares it under `extra.kariricode.providers` of its
+composer.json, and `PackageManifest` reads it from the installed
+packages. An application that needs another configuration passes its own
+instance to `PackageManifest::providers()`, which takes the place of the
+declared one.
+
 ## Limits
 
 - Case conversion splits words by letter case: mixed acronyms with lower-case letters are not split as a human would ("IPv6Address" becomes I, Pv6, Address) ([ADR-005](docs/adr/ADR-005-case-conversion-by-words.md)).

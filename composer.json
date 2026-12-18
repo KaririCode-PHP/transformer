@@ -94,7 +94,10 @@
                 "level": 2
             },
             "spec": "4.8.1",
-            "error-code-range": "TRF 3400–3499"
+            "error-code-range": "TRF 3400–3499",
+            "providers": [
+                "KaririCode\\Transformer\\Provider\\TransformerServiceProvider"
+            ]
         },
         "branch-alias": {
             "dev-main": "4.x-dev"

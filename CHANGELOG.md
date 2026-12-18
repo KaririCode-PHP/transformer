@@ -6,6 +6,16 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.2.0] - 2026-12-18
+
+### Added
+
+- `TransformerServiceProvider` is declared under `extra.kariricode.providers` of composer.json,
+  so kariricode/framework 6.1 boots it when the package is installed
+  (framework ADR-021); an application that builds it with its own
+  configuration passes that instance, which takes the place of the
+  declared class.
+
 ## [4.1.0] — 2026-12-17
 
 Conformance with KaririCode Specification 4.8.1 (ADR-010). Nothing a 4.0
