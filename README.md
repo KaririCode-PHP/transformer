@@ -342,7 +342,7 @@ reads instead of the message: `$field`, `$parameter`, `$minimum`,
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record, measured on the CI run of the revision, is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). The quality record of the prior released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -351,7 +351,11 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | TRF 3400–3499 |
 
+The current engineering target is Specification 4.10.1 with admitted DevKit 1.14.0; the declared 4.8.1 conformance is unchanged and the new target does not establish admission.
+
 ### Quality gates
+
+Historical release evidence, not a verdict for the current development candidate.
 
 | Gate | Result |
 |---|---|
@@ -372,7 +376,7 @@ The 31 public types tagged `@api` are covered: within 4.x, a release does not re
 ## Development
 
 The tools come from
-[KaririCode Devkit](https://github.com/KaririCode-PHP/devkit) (`kcode`); nothing
+[KaririCode Devkit 1.14.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (`kcode`); nothing
 is in `require-dev`.
 
 ```bash
