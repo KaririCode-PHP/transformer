@@ -10,7 +10,6 @@ use DateTimeZone;
 use Exception;
 use KaririCode\Transformer\Contract\TransformationContext;
 use KaririCode\Transformer\Exception\InvalidRuleException;
-use ValueError;
 
 // ── Core: DateValue ──────────────────────────────────────────────────
 // Parses dates strictly, and reads the time zone and the clock of a rule.
@@ -68,11 +67,12 @@ final class DateValue
         $timezone = $context->stringParameter('timezone', 'UTC');
 
         try {
-            if ($timezone !== '') {
+            // PHP throws ValueError, not an Exception, for a NUL byte.
+            if ($timezone !== '' && !str_contains($timezone, "\0")) {
                 return new DateTimeZone($timezone);
             }
-        } catch (Exception|ValueError) {
-            // A name DateTimeZone does not know, or cannot read, fails like an empty one, below.
+        } catch (Exception) {
+            // A name DateTimeZone does not know fails like an empty one, below.
         }
 
         throw InvalidRuleException::timezoneInvalid($context->field);
