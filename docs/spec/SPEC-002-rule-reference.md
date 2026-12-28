@@ -51,8 +51,8 @@ invalid UTF-8 becomes "?" first.
 ## 4. Date
 
 All four parse strictly (`Core\DateValue`): fields the format does not
-name are zero, dates PHP would move and trailing characters are not
-dates, and the text is read in `timezone` (an identifier, default UTC)
+name are zero, dates PHP would move, trailing characters and text with a
+NUL byte are not dates, and the text is read in `timezone` (an identifier, default UTC)
 unless it names its own zone. `now` (a DateTimeInterface, default the
 current time) fixes the clock.
 

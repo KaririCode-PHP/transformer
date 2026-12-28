@@ -20,6 +20,7 @@ use KaririCode\Transformer\Core\Rule\Numeric\PercentageRule;
 use KaririCode\Transformer\Tests\Support\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 // ── Unit: ValueRulesTest ─────────────────────────────────────────────
@@ -204,5 +205,19 @@ final class ValueRulesTest extends RuleTestCase
         $this->expectException(InvalidRuleException::class);
         $this->expectExceptionMessageMatches('/' . preg_quote($ending, '/') . '\z/');
         $rule->transform(12, self::context($parameters));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aDateWithANulByteIsLeftAsItIs(): void
+    {
+        $now = ['now' => new DateTimeImmutable('2026-11-28 12:00:00', new DateTimeZone('UTC'))];
+
+        foreach (["\0", "2026-11-28\0", "\x002026-11-28"] as $hostile) {
+            self::assertTransforms($hostile, new DateToTimestampRule(), $hostile);
+            self::assertTransforms($hostile, new DateToIso8601Rule(), $hostile, ['from' => 'Y-m-d']);
+            self::assertTransforms($hostile, new AgeRule(), $hostile, $now);
+            self::assertTransforms($hostile, new RelativeDateRule(), $hostile, ['from' => 'Y-m-d', ...$now]);
+        }
     }
 }

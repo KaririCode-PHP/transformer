@@ -6,6 +6,14 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Security
+
+- `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text with a
+  NUL byte (`\u0000` in JSON) unchanged. PHP's `ValueError` used to reach the caller
+  and end the request.
+- A NUL byte in a `timezone` parameter throws `InvalidRuleException` (TRF_3405), as any
+  other unknown time zone does.
+
 ### Changed
 
 - Allow kariricode/exception 3.x alongside the supported 2.x versions.
