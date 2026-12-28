@@ -56,7 +56,7 @@ client ─► data ─► TransformerEngine ─► rules (pure functions of valu
 | Input decoded more than once or in the wrong place | Each decoding rule decodes once (`json_decode`, `base64_decode` canonical only, `csv_to_array`); nothing decodes implicitly | Rule order is the application's: decode before you validate, encode at output | V1.1.1, V1.1.2 |
 | Values shown that should be hidden | `mask` replaces every character between the kept ends and masks a value too short to keep both ends entirely | Masking is display-only: it is not encryption or tokenization, and the original stays in the result | V14 (data protection) |
 | A rule that stops working because of a typo | Unknown aliases, malformed definitions and parameter names a built-in rule does not take throw with a TRF code even when the input lacks the field; a missing or invalid parameter value, such as an unknown algorithm or time zone, throws when the rule runs, whatever the value of the field | A rule left out of the map is not detected | V2.2.1 |
-| Input that throws or works without bound | Rules never throw for input; CSV is read in one pass; `flatten`, `unflatten` and `reverse` take time in proportion to the input; JSON depth is bounded (512 unless set), and so are the parts of a key in `unflatten` (512) | The size of the input is bounded by the transport: bound request bodies before transforming. `flatten` repeats the path in each key, so its result can be far larger than the input (36 KB of JSON can need more than 128 MB): keep the bound tight where you flatten data from outside | V1.3.12 |
+| Input that throws or works without bound | Rules never throw for input; CSV is read in one pass; `flatten`, `unflatten` and `reverse` take time in proportion to the input; JSON depth is bounded (512 unless set), and so are the parts of a key in `unflatten` (512) and the paths that `flatten` writes (32 MiB together) | The size of the input is bounded by the transport: bound request bodies before transforming. `flatten` repeats the path in each key, so its result can be far larger than the input, and `unflatten` can need about 400 times the size of its input: keep the bound tight where you restructure data from outside | V1.3.12 |
 | Weak hashes taken for security | `hash` documents that it is for checksums and fingerprints, defaults to sha256 and is not for passwords | md5 and sha1 stay available for compatibility checksums | V11 (cryptography) |
 | Values leaking through logs | Exception messages name fields, aliases and types, never values, quoted through kariricode/exception (control characters neutralized); `TransformationStartedEvent` carries field paths only | `TransformationCompletedEvent` and `FieldTransformation` hold values by design: redact before logging | V16.2.5 |
 | Shared state between requests | Rules, contexts, results and the engine are immutable; objects are transformed into copies; `CsvReader` keeps state in one instance per call; no static state | A registry is mutable until shared: register at boot | V15.4 |
@@ -107,7 +107,7 @@ group `fail-closed`: run them with `kcode test --group=fail-closed`.
 - Check the type a conversion returns where it must have happened (a
   CSV that came back as a string was not converted).
 - Bound the size of request bodies and uploads before transforming them,
-  above all before `flatten`.
+  above all before `flatten` and `unflatten`.
 - Register custom rules at boot, then share the engine.
 - Redact `TransformationCompletedEvent::$result` before writing it to
   logs, above all for fields you mask.

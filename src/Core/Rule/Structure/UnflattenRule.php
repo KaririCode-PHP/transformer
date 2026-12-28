@@ -75,7 +75,9 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
 
     /**
      * Writes into the tree in place: a copy for each key would make the
-     * work grow with the square of the number of keys.
+     * work grow with the square of the number of keys. An array of the
+     * caller that a PHP reference shares is copied first, so the write
+     * does not reach the caller.
      *
      * @param array<array-key, mixed> $tree
      * @param non-empty-list<string>  $segments
@@ -94,6 +96,10 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
 
             if (!is_array($branch[$segment])) {
                 return false;
+            }
+
+            if (\ReflectionReference::fromArrayElement($branch, array_key_first([$segment => null])) !== null) {
+                $branch = array_replace($branch, [$segment => $branch[$segment]]);
             }
 
             $branch = &$branch[$segment];

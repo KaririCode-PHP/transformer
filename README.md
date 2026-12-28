@@ -379,10 +379,10 @@ declared one.
   rule discards the result of the earlier one. With `mask` on `card.number` and
   then `json_encode` on `card`, the text holds the full number. Use two calls
   ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
-- `flatten` repeats the whole path in the key of each value: a long key above
-  many values gives a result far larger than the input (36 KB of JSON can need
-  more than 128 MB). Bound the size of a request before you flatten it
-  ([threat model](SECURITY.md#threat-model)).
+- `flatten` repeats the whole path in the key of each value, so a long key above
+  many values gives a result far larger than the input. The array comes out
+  unchanged when its paths take more than 32 MiB together. Bound the size of a
+  request before you flatten it ([threat model](SECURITY.md#threat-model)).
 - `unflatten` leaves the array unchanged when a key has more than 512 parts
   ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
 - Paths have no wildcard: to convert a field of every record in a list, call
@@ -390,6 +390,8 @@ declared one.
 - What a rule cannot convert without loss comes out as it went in, never as a
   guess. Check the type you get back, or validate; the record of changes shows
   which values changed ([ADR-008](docs/adr/ADR-008-lossless-conversions.md)).
+  One exception: `currency_format` and `percentage` read decimal text as a float,
+  which holds about 15 digits ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
 - Masking is for display. The result, its record of changes and the completion
   event still hold the original value: redact them before logging
   ([threat model](SECURITY.md#threat-model)).

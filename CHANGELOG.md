@@ -8,10 +8,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
-- `unflatten` leaves the array unchanged when a key has more than 512 parts. A key of a
-  few thousand separators (8 KB) used to exhaust the memory and end the process.
-- `flatten`, `unflatten` and `reverse` take time in proportion to the input. 40,000 keys,
-  or a long run of flag emoji, used to take many seconds.
+- `flatten` leaves the array unchanged when its paths take more than 32 MiB together, and
+  `unflatten` when a key has more than 512 parts. Before, a small input could exhaust the
+  memory and end the process.
+- `flatten`, `unflatten` and `reverse` take time in proportion to the input. Before, some
+  inputs took many seconds.
 - `relative_date` leaves a timestamp unchanged when its distance from `now` does not fit
   an int. PHP's `TypeError` used to reach the caller.
 - `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text with a

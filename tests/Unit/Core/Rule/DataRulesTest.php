@@ -294,4 +294,57 @@ final class DataRulesTest extends RuleTestCase
         self::assertSame($flat, (new UnflattenRule())->transform($flat, self::context()));
         self::assertLessThan(3_000_000_000, hrtime(true) - $startedAt, 'The work grows faster than the number of keys.');
     }
+
+    /** @return iterable<string, array{array<array-key, mixed>}> */
+    public static function inputsWhosePathsDoNotFit(): iterable
+    {
+        yield 'a long key above many values' => [[str_repeat('k', 20_000) => array_fill(0, 8_000, 0)]];
+
+        $chain = ['value' => 0];
+
+        for ($level = 0; $level < 500; ++$level) {
+            $chain = [str_repeat('k', 1_000) => $chain];
+        }
+
+        yield 'long keys in a chain' => [$chain];
+        yield 'one byte over the limit' => [[str_repeat('k', 16_777_216) => ['x' => 0]]];
+    }
+
+    /** @param array<array-key, mixed> $hostile */
+    #[Group('fail-closed')]
+    #[DataProvider('inputsWhosePathsDoNotFit')]
+    #[Test]
+    public function flattenRefusesAnArrayWhosePathsWouldFillTheMemory(array $hostile): void
+    {
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $result = (new FlattenRule())->transform($hostile, self::context());
+
+        self::assertLessThan(80 * 1_048_576, memory_get_peak_usage() - $before);
+        self::assertTrue($hostile === $result, 'The array must come back unchanged.');
+    }
+
+    #[Test]
+    public function flattenWritesPathsUpToItsLimit(): void
+    {
+        $key = str_repeat('k', 16_777_215);
+
+        self::assertTrue([$key . '.x' => 0] === (new FlattenRule())->transform([$key => ['x' => 0]], self::context()));
+    }
+
+    #[Test]
+    public function unflattenLeavesTheArrayOfTheCallerAloneWhenItHoldsReferences(): void
+    {
+        $address = ['city' => 'Recife'];
+        $list = ['a' => 1];
+        $form = ['user' => ['name' => 'Ana', 'address' => &$address], 'user.address.zip' => '50000', '1' => &$list, '1.b' => 2];
+
+        self::assertSame(
+            ['user' => ['name' => 'Ana', 'address' => ['city' => 'Recife', 'zip' => '50000']], 1 => ['a' => 1, 'b' => 2]],
+            (new UnflattenRule())->transform($form, self::context()),
+        );
+        self::assertSame(['city' => 'Recife'], $address);
+        self::assertSame(['a' => 1], $list);
+        self::assertSame(['user' => ['name' => 'Ana', 'address' => ['city' => 'Recife']], 'user.address.zip' => '50000', 1 => ['a' => 1], '1.b' => 2], $form);
+    }
 }
