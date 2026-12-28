@@ -24,11 +24,25 @@ use KaririCode\Transformer\Core\Result\TransformationResult;
  *
  * Example:
  *
- *     $observer = static function (object $event) use ($metrics): void {
- *         if ($event instanceof TransformationCompletedEvent) {
- *             $metrics->observe('transformation_ms', $event->durationMs);
- *         }
- *     };
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Event\TransformationCompletedEvent;
+ *
+ * $changed = [];
+ * $observer = static function (object $event) use (&$changed): void {
+ *     if ($event instanceof TransformationCompletedEvent) {
+ *         // names only: the result also holds the values
+ *         $changed = $event->result->transformedFields();
+ *     }
+ * };
+ *
+ * new TransformerEngine(observer: $observer)->transform(
+ *     ['column' => 'firstName'],
+ *     ['column' => ['snake_case']],
+ * );
+ *
+ * assert($changed === ['column']);
+ * ```
  *
  * References: ADR-006; ARFA 1.3 P5.
  *

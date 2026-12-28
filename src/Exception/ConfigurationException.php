@@ -24,7 +24,47 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     throw ConfigurationException::invalidBinding(PropertyInspector::class, 'array');
+ * ```php
+ * use KaririCode\Contract\DI\BindableContainer;
+ * use KaririCode\Transformer\Contract\RuleRegistry;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Exception\ConfigurationException;
+ * use KaririCode\Transformer\Provider\TransformerServiceProvider;
+ *
+ * // a container that answers every id with an array
+ * $container = new class implements BindableContainer {
+ *     private array $factories = [];
+ *
+ *     public function bind(
+ *         string $abstract,
+ *         callable|string|null $concrete,
+ *         bool $singleton = false,
+ *     ): void {
+ *         $this->factories[$abstract] = Closure::fromCallable($concrete);
+ *     }
+ *
+ *     public function instance(string $abstract, mixed $value): void {}
+ *
+ *     public function has(string $id): bool
+ *     {
+ *         return isset($this->factories[$id]);
+ *     }
+ *
+ *     public function get(string $id): mixed
+ *     {
+ *         return $id === TransformerEngine::class ? $this->factories[$id]() : [];
+ *     }
+ * };
+ * new TransformerServiceProvider()->register($container);
+ *
+ * try {
+ *     $container->get(TransformerEngine::class);
+ * } catch (ConfigurationException $refused) {
+ *     assert($refused->serviceId === RuleRegistry::class && $refused->resolvedType === 'array');
+ * }
+ *
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-004; ADR-006.
  *

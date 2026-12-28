@@ -17,7 +17,7 @@ use KaririCode\Transformer\Core\Result\TransformedObject;
  * Reads an object's #[Transform] attributes through a kariricode/contract
  * PropertyInspector, transforms the property values with the engine, and
  * writes the changed values to a copy through a PropertyChangeApplier,
- * so readonly DTOs work (kariricode/property-inspector 3 implements
+ * so readonly DTOs work (kariricode/property-inspector implements
  * both). The object passed in is never modified.
  *
  * Preconditions: the inspector decides what an unreadable property means;
@@ -31,8 +31,55 @@ use KaririCode\Transformer\Core\Result\TransformedObject;
  *
  * Example:
  *
- *     $transformer = new AttributeTransformer(new TransformerEngine(), new ReflectionPropertyInspector(), new ReflectionChangeApplier());
- *     $converted = $transformer->transform($signUp)->object;
+ * ```php
+ * use KaririCode\Contract\Inspection\PropertyAttributeHandler;
+ * use KaririCode\Contract\Inspection\PropertyChangeApplier;
+ * use KaririCode\Contract\Inspection\PropertyInspector;
+ * use KaririCode\Transformer\Attribute\Transform;
+ * use KaririCode\Transformer\Core\AttributeTransformer;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $signUp = new class {
+ *     #[Transform('cpf_to_digits')]
+ *     public string $cpf = '123.456.789-09';
+ * };
+ *
+ * // kariricode/property-inspector ships both ports; these two are the shortest ones that work
+ * $inspector = new class implements PropertyInspector {
+ *     public function inspect(
+ *         object $object,
+ *         string $attributeClass,
+ *         PropertyAttributeHandler $handler,
+ *     ): void {
+ *         foreach (new ReflectionObject($object)->getProperties() as $property) {
+ *             foreach ($property->getAttributes($attributeClass) as $attribute) {
+ *                 $handler->handleAttribute(
+ *                     $property->getName(),
+ *                     $attribute->newInstance(),
+ *                     $property->getValue($object),
+ *                 );
+ *             }
+ *         }
+ *     }
+ * };
+ * $applier = new class implements PropertyChangeApplier {
+ *     public function applyChanges(object $object, array $changes): object
+ *     {
+ *         $copy = clone $object;
+ *         foreach ($changes as $property => $value) {
+ *             $copy->{$property} = $value;
+ *         }
+ *
+ *         return $copy;
+ *     }
+ * };
+ *
+ * $transformer = new AttributeTransformer(new TransformerEngine(), $inspector, $applier);
+ * $converted = $transformer->transform($signUp)->object;
+ *
+ * assert($converted->cpf === '12345678909');
+ * assert($signUp->cpf === '123.456.789-09');
+ * ```
  *
  * References: kariricode/property-inspector ADR-006, ADR-008 and ADR-009; ADR-003.
  *

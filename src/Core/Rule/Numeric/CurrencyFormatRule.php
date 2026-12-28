@@ -20,7 +20,8 @@ use KaririCode\Transformer\Core\NumericValue;
  * between 'prefix' and 'suffix' (both empty unless set), with the minus
  * sign before the prefix: -1234.5 becomes "-R$ 1.234,50" with
  * prefix "R$ ", dec_point "," and thousands ".". An amount that rounds
- * to zero has no sign. Non-numbers are returned unchanged.
+ * to zero has no sign, and an int keeps all its digits. Non-numbers are
+ * returned unchanged.
  *
  * Preconditions: 'decimals' is an integer of 0 or more; 'dec_point', 'thousands', 'prefix' and 'suffix' are strings.
  *
@@ -52,7 +53,7 @@ final readonly class CurrencyFormatRule implements TransformationRule, DeclaresP
             return $value;
         }
 
-        $rounded = round($number, $decimals);
+        $rounded = is_int($number) ? $number : round($number, $decimals);
         $amount = number_format(num: abs($rounded), decimals: $decimals, decimal_separator: $point, thousands_separator: $thousands);
 
         return ($rounded < 0 ? '-' : '') . $prefix . $amount . $suffix;

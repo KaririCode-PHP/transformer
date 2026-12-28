@@ -16,6 +16,7 @@ use KaririCode\Transformer\Tests\Support\Customer;
 use KaririCode\Transformer\Tests\Support\ReflectionApplier;
 use KaririCode\Transformer\Tests\Support\ReflectionInspector;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -111,6 +112,7 @@ final class AttributeTransformerTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aMisspelledParameterInAnAttributeIsRefused(): void
     {
         $banner = new class {

@@ -26,8 +26,17 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * Example:
  *
- *     $context = (new RuleContext(data: ['name' => 'x']))->withField('name')->withParameters(['times' => 3]);
- *     $context->intParameter('times'); // 3
+ * ```php
+ * use KaririCode\Transformer\Core\RuleContext;
+ *
+ * $context = new RuleContext(data: ['order' => ['id' => 'A-1']])
+ *     ->withField('order.id')
+ *     ->withParameters(['times' => 3]);
+ *
+ * assert($context->intParameter('times') === 3);
+ * assert($context->stringParameter('separator', '-') === '-');
+ * assert($context->fieldValue($context->field) === 'A-1');
+ * ```
  *
  * References: ADR-001; SPEC-001 §4.
  *

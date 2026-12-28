@@ -21,6 +21,7 @@ use KaririCode\Transformer\Tests\Support\MemoryContainer;
 use KaririCode\Transformer\Tests\Support\ReflectionApplier;
 use KaririCode\Transformer\Tests\Support\ReflectionInspector;
 use PHPUnit\Framework\Attributes\CoversClass;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -44,6 +45,7 @@ final class IntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theProcessorTransformsArraysOnly(): void
     {
         $processor = new TransformationProcessor(new TransformerEngine(), ['cpf' => ['cpf_to_digits']]);
@@ -89,6 +91,7 @@ final class IntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aBindingOfTheWrongTypeIsReported(): void
     {
         $container = new MemoryContainer();
@@ -102,6 +105,7 @@ final class IntegrationTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function theAttributeTransformerNeedsBothInspectionServices(): void
     {
         $container = new MemoryContainer();

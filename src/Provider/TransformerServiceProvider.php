@@ -36,8 +36,40 @@ use KaririCode\Transformer\Exception\ConfigurationException;
  *
  * Example:
  *
- *     (new TransformerServiceProvider())->register($container);
- *     $engine = $container->get(TransformerEngine::class);
+ * ```php
+ * use KaririCode\Contract\DI\BindableContainer;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Provider\TransformerServiceProvider;
+ *
+ * $container = new class implements BindableContainer {
+ *     private array $factories = [];
+ *
+ *     public function bind(
+ *         string $abstract,
+ *         callable|string|null $concrete,
+ *         bool $singleton = false,
+ *     ): void {
+ *         $this->factories[$abstract] = Closure::fromCallable($concrete);
+ *     }
+ *
+ *     public function instance(string $abstract, mixed $value): void {}
+ *
+ *     public function has(string $id): bool
+ *     {
+ *         return isset($this->factories[$id]);
+ *     }
+ *
+ *     public function get(string $id): mixed
+ *     {
+ *         return $this->factories[$id]();
+ *     }
+ * };
+ *
+ * new TransformerServiceProvider()->register($container);
+ * $engine = $container->get(TransformerEngine::class);
+ *
+ * assert($engine->registry->has('snake_case'));
+ * ```
  *
  * References: kariricode/contract DI\ServiceProvider; ADR-006.
  *

@@ -34,6 +34,13 @@ use KaririCode\Transformer\Contract\TransformationRule;
  */
 final readonly class ReverseRule implements TransformationRule, DeclaresParameters
 {
+    /**
+     * One character cluster. A flag followed by another regional indicator
+     * is matched by itself: \X counts back over the whole run of
+     * indicators at each match, so a long run took quadratic time.
+     */
+    private const string CLUSTER = '/[\x{1F1E6}-\x{1F1FF}]{2}(?=[\x{1F1E6}-\x{1F1FF}])|\X/u';
+
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
     {
@@ -41,7 +48,7 @@ final readonly class ReverseRule implements TransformationRule, DeclaresParamete
             return $value;
         }
 
-        preg_match_all(pattern: '/\X/u', subject: mb_scrub($value, 'UTF-8'), matches: $clusters);
+        preg_match_all(pattern: self::CLUSTER, subject: mb_scrub($value, 'UTF-8'), matches: $clusters);
 
         return implode('', array_reverse($clusters[0]));
     }

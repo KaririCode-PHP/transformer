@@ -22,7 +22,18 @@ namespace KaririCode\Transformer\Configuration;
  *
  * Example:
  *
- *     new TransformerEngine(configuration: new TransformerConfiguration(trackTransformations: false));
+ * ```php
+ * use KaririCode\Transformer\Configuration\TransformerConfiguration;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $engine = new TransformerEngine(
+ *     configuration: new TransformerConfiguration(trackTransformations: false),
+ * );
+ * $result = $engine->transform(['column' => 'firstName'], ['column' => ['snake_case']]);
+ *
+ * assert($result->get('column') === 'first_name');
+ * assert($result->transformationCount() === 0);
+ * ```
  *
  * References: ADR-002; SPEC-001 §8.
  *

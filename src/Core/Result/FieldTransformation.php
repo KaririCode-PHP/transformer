@@ -22,9 +22,18 @@ namespace KaririCode\Transformer\Core\Result;
  *
  * Example:
  *
- *     $change->field;    // 'column'
- *     $change->ruleName; // 'string.snake_case'
- *     $change->before;   // 'firstName'
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['column' => 'firstName'],
+ *     ['column' => ['snake_case']],
+ * );
+ * $change = $result->transformationsFor('column')[0];
+ *
+ * assert($change->field === 'column' && $change->ruleName === 'string.snake_case');
+ * assert($change->before === 'firstName' && $change->after === 'first_name');
+ * ```
  *
  * References: ADR-002; SPEC-001 §6.
  *

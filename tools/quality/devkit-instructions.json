@@ -3,11 +3,11 @@
     "php_version": "8.4.28",
     "lanes": {
         "transformer-transform/jit": {
-            "instructions": 156448442,
+            "instructions": 157300904,
             "ratio": null
         },
         "transformer-transform/opcache": {
-            "instructions": 198289416,
+            "instructions": 201004446,
             "ratio": null
         }
     }

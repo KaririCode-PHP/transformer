@@ -24,8 +24,30 @@ namespace KaririCode\Transformer\Contract;
  *
  * Example:
  *
- *     $times = $context->intParameter('times', 2);
- *     $header = $context->boolParameter('header', true);
+ * ```php
+ * use KaririCode\Transformer\Contract\TransformationContext;
+ * use KaririCode\Transformer\Contract\TransformationRule;
+ * use KaririCode\Transformer\Core\RuleContext;
+ *
+ * $initials = new class implements TransformationRule {
+ *     public function transform(mixed $value, TransformationContext $context): mixed
+ *     {
+ *         $glue = $context->stringParameter('glue', '');
+ *         $words = is_string($value) ? explode(' ', $value) : [];
+ *
+ *         return implode($glue, array_map(static fn (string $word): string => $word[0], $words));
+ *     }
+ *
+ *     public function name(): string
+ *     {
+ *         return 'custom.initials';
+ *     }
+ * };
+ *
+ * $context = new RuleContext(parameters: ['glue' => '.']);
+ *
+ * assert($initials->transform('Ana Maria Souza', $context) === 'A.M.S');
+ * ```
  *
  * References: ADR-001; SPEC-001 §4.
  *

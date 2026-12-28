@@ -57,8 +57,17 @@ use KaririCode\Transformer\Core\Rule\Structure\UnflattenRule;
  *
  * Example:
  *
- *     $registry = InMemoryRuleRegistry::withDefaults();
- *     $registry->register('collapse_dashes', new CollapseDashesRule());
+ * ```php
+ * use KaririCode\Transformer\Core\InMemoryRuleRegistry;
+ * use KaririCode\Transformer\Core\Rule\String\MaskRule;
+ *
+ * $registry = InMemoryRuleRegistry::withDefaults();
+ * $registry->register('card_tail', new MaskRule());
+ *
+ * assert($registry->has('card_tail'));
+ * assert($registry->resolve('snake_case')->name() === 'string.snake_case');
+ * assert(count($registry->aliases()) === 33);
+ * ```
  *
  * References: ADR-001; SPEC-002.
  *

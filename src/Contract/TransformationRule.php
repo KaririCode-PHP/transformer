@@ -24,18 +24,30 @@ namespace KaririCode\Transformer\Contract;
  *
  * Example:
  *
- *     final readonly class CollapseDashesRule implements TransformationRule
- *     {
- *         public function transform(mixed $value, TransformationContext $context): mixed
- *         {
- *             return is_string($value) ? preg_replace(pattern: '/-{2,}/', replacement: '-', subject: $value) ?? '' : $value;
- *         }
+ * ```php
+ * use KaririCode\Transformer\Contract\TransformationContext;
+ * use KaririCode\Transformer\Contract\TransformationRule;
+ * use KaririCode\Transformer\Core\TransformerEngine;
  *
- *         public function name(): string
- *         {
- *             return 'custom.collapse_dashes';
- *         }
+ * $collapseDashes = new class implements TransformationRule {
+ *     public function transform(mixed $value, TransformationContext $context): mixed
+ *     {
+ *         return is_string($value) ? preg_replace('/-{2,}/', '-', $value) ?? $value : $value;
  *     }
+ *
+ *     public function name(): string
+ *     {
+ *         return 'custom.collapse_dashes';
+ *     }
+ * };
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['slug' => 'blue--ceramic---mug'],
+ *     ['slug' => [$collapseDashes]],
+ * );
+ *
+ * assert($result->get('slug') === 'blue-ceramic-mug');
+ * ```
  *
  * References: ADR-001; SPEC-001 §3.
  *

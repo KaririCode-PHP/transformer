@@ -1,6 +1,6 @@
-# SPEC-002: KaririCode\Transformer 3.1 — Rule Reference
+# SPEC-002: KaririCode\Transformer 4.x — Rule Reference
 
-- **Version:** 3.1.0
+- **Version:** 4.x
 - **Rules:** 32, all registered by alias in `InMemoryRuleRegistry::withDefaults()`
 
 Every rule returns values of types it does not handle unchanged, and
@@ -51,9 +51,10 @@ invalid UTF-8 becomes "?" first.
 ## 4. Date
 
 All four parse strictly (`Core\DateValue`): fields the format does not
-name are zero, dates PHP would move and trailing characters are not
-dates, and the text is read in `timezone` (an identifier, default UTC)
-unless it names its own zone. `now` (a DateTimeInterface, default the
+name are zero, dates PHP would move, trailing characters and text with a
+NUL byte are not dates, and the text is read in `timezone` (an identifier, default UTC)
+unless it names its own zone. As in PHP, `Y` reads one to four digits, so "01/02/26" in
+`d/m/Y` is the year 26; `y` reads years of two digits. `now` (a DateTimeInterface, default the
 current time) fixes the clock.
 
 | Alias | Name | Parameters | Result for strings |
@@ -61,19 +62,22 @@ current time) fixes the clock.
 | date_to_timestamp | date.to_timestamp | `format` (default `Y-m-d`), `timezone` | Unix timestamp (int) |
 | date_to_iso8601 | date.to_iso8601 | `from` (default `d/m/Y`), `timezone` | DATE_ATOM with the offset (`2026-11-28T00:00:00-03:00`); a date that names its offset keeps it |
 | age | date.age | `from` (default `Y-m-d`), `timezone`, `now` | whole years to `now`; dates after `now` unchanged |
-| relative_date | date.relative | `from` (default `Y-m-d H:i:s`), `timezone`, `now` | "just now" under a minute, else "N minute(s)/hour(s)/day(s)/month(s)/year(s) ago" or "… from now", with a month of 30 days and a year of 365 |
+| relative_date | date.relative | `from` (default `Y-m-d H:i:s`), `timezone`, `now` | "just now" under a minute, else "N minute(s)/hour(s)/day(s)/month(s)/year(s) ago" or "… from now", with a month of 30 days and a year of 365; unchanged when the distance in seconds is not an int |
 
 ## 5. Numeric
 
 Numbers are read by one reader (`Core\NumericValue`): ints, finite
 floats and numeric strings; booleans, INF, NAN and other strings are
 not numbers. `ordinal` and `number_to_words` take integral numbers only
-(42, 42.0, "42", "1e3").
+(42, 42.0, "42", "1e3"); text with digits that a float drops
+("9007199254740993.0") is unchanged. `currency_format` and `percentage`
+read text that is not a plain int as a float, which holds 15 significant
+digits.
 
 | Alias | Name | Parameters | Result for numbers |
 |---|---|---|---|
-| currency_format | numeric.currency_format | `decimals` (int ≥ 0, default 2), `dec_point` (default `.`), `thousands` (default `,`), `prefix`, `suffix` (default empty) | rounded, formatted with number_format(); the minus sign before the prefix ("-R$ 1.234,50"); an amount that rounds to zero has no sign |
-| percentage | numeric.percentage | `decimals` (int ≥ 0, default 2), `dec_point`, `thousands`, `suffix` (default `%`) | the number times 100, formatted the same way ("12.50%") |
+| currency_format | numeric.currency_format | `decimals` (int ≥ 0, default 2), `dec_point` (default `.`), `thousands` (default `,`), `prefix`, `suffix` (default empty) | rounded, formatted with number_format(); the minus sign before the prefix ("-R$ 1.234,50"); an amount that rounds to zero has no sign; an int keeps all its digits |
+| percentage | numeric.percentage | `decimals` (int ≥ 0, default 2), `dec_point`, `thousands`, `suffix` (default `%`) | the number times 100, formatted the same way ("12.50%"); unchanged when the product is not finite |
 | ordinal | numeric.ordinal | — | the number with its English suffix (1st, 2nd, 3rd, 11th, 21st, 101st, -1st) |
 | number_to_words | numeric.number_to_words | — | English words, short scale, British "and" ("one thousand two hundred and thirty-four"; "minus …"); every int but PHP_INT_MIN |
 
@@ -81,8 +85,8 @@ not numbers. `ordinal` and `number_to_words` take integral numbers only
 
 | Alias | Name | Parameters | Result for arrays |
 |---|---|---|---|
-| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path; empty arrays are leaves; unchanged when two paths collide |
-| unflatten | structure.unflatten | `separator` (non-empty, default `.`) | keys split into nested arrays (integer keys kept, merged into array values); unchanged when two keys need the same place |
+| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path, repeated whole in each key; empty arrays are leaves; unchanged when two paths collide, or when the paths of all branches and leaves take more than 16 MiB together, or more than 1 MiB and more than 32 times the bytes of the keys (each key counted with two bytes for its value) |
+| unflatten | structure.unflatten | `separator` (non-empty, default `.`) | keys split into nested arrays (integer keys kept, merged into array values); unchanged when two keys need the same place or a key has more than 512 segments |
 | pluck | structure.pluck | `field` (string, required; a dotted path, literal keys first) | the list of each record's field, null where it is missing |
 | group_by | structure.group_by | `field` (string, required; a dotted path) | records grouped under their field's value, in order; unchanged when a record is not an array or its field is missing or not an int or a string |
 | rename_keys | structure.rename_keys | `map` (non-empty array of old key => new key, names int or string) | top-level keys renamed in place, order kept; unchanged when a new name meets an existing key |

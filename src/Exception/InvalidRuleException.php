@@ -28,7 +28,20 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     throw InvalidRuleException::unknownAlias('snake_cse');
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Exception\InvalidRuleException;
+ * use KaririCode\Transformer\Exception\TransformerCode;
+ *
+ * try {
+ *     new TransformerEngine()->transform(['column' => 'firstName'], ['column' => ['snake_cse']]);
+ * } catch (InvalidRuleException $refused) {
+ *     assert($refused->errorCode === TransformerCode::UnknownRuleAlias);
+ *     assert($refused->alias === 'snake_cse');
+ * }
+ *
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-004; SPEC-001 §5.
  *

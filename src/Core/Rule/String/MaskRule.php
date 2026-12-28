@@ -29,7 +29,16 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * Example:
  *
- *     ['card' => [['mask', ['keep_start' => 0, 'keep_end' => 4]]]]; // '4111111111111111' → '************1111'
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['card' => '4111111111111111'],
+ *     ['card' => [['mask', ['keep_start' => 0, 'keep_end' => 4]]]],
+ * );
+ *
+ * assert($result->get('card') === '************1111');
+ * ```
  *
  * References: OWASP ASVS 5.0 V14 (data protection); SPEC-002 §1.
  *

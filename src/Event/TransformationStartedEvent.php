@@ -21,7 +21,24 @@ namespace KaririCode\Transformer\Event;
  *
  * Example:
  *
- *     $engine = new TransformerEngine(observer: static fn (object $event) => $dispatcher->dispatch($event));
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Event\TransformationStartedEvent;
+ *
+ * $fields = [];
+ * $observer = static function (object $event) use (&$fields): void {
+ *     if ($event instanceof TransformationStartedEvent) {
+ *         $fields = $event->fields;
+ *     }
+ * };
+ *
+ * new TransformerEngine(observer: $observer)->transform(
+ *     ['cpf' => '123.456.789-09'],
+ *     ['cpf' => ['cpf_to_digits']],
+ * );
+ *
+ * assert($fields === ['cpf']);
+ * ```
  *
  * References: ADR-006; ARFA 1.3 P5.
  *

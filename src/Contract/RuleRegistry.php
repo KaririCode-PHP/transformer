@@ -21,8 +21,21 @@ namespace KaririCode\Transformer\Contract;
  *
  * Example:
  *
- *     $registry->register('collapse_dashes', new CollapseDashesRule());
- *     $rule = $registry->resolve('collapse_dashes');
+ * ```php
+ * use KaririCode\Transformer\Core\InMemoryRuleRegistry;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $registry = InMemoryRuleRegistry::withDefaults();
+ * $registry->register('sku', $registry->resolve('snake_case'));
+ *
+ * $result = new TransformerEngine($registry)->transform(
+ *     ['product' => 'blueMug'],
+ *     ['product' => ['sku']],
+ * );
+ *
+ * assert($registry->has('sku'));
+ * assert($result->get('product') === 'blue_mug');
+ * ```
  *
  * References: ADR-001; SPEC-002.
  *

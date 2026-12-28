@@ -21,6 +21,7 @@ use KaririCode\Transformer\Core\Rule\String\SnakeCaseRule;
 use KaririCode\Transformer\Tests\Support\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 // ── Unit: TextRulesTest ──────────────────────────────────────────────
@@ -83,6 +84,8 @@ final class TextRulesTest extends RuleTestCase
         yield 'mask: empty' => ['', new MaskRule(), ''];
         yield 'mask: not a string' => [1234, new MaskRule(), 1234];
         yield 'reverse: graphemes' => ["e\u{301} 👩\u{200D}💻 oãça", new ReverseRule(), "ação 👩\u{200D}💻 e\u{301}"];
+        yield 'reverse: flags' => ['c🇵🇹🇧🇷 🇺🇸 🇦', new ReverseRule(), '🇦 🇺🇸 🇧🇷🇵🇹c'];
+        yield 'reverse: a run of odd length' => ['🇺🇵🇹🇧🇷', new ReverseRule(), '🇧🇷🇵🇹🇺'];
         yield 'reverse: invalid UTF-8' => ['b?a', new ReverseRule(), "a\xffb"];
         yield 'reverse: not a string' => [true, new ReverseRule(), true];
         yield 'repeat: twice by default' => ['abab', new RepeatRule(), 'ab'];
@@ -167,6 +170,7 @@ final class TextRulesTest extends RuleTestCase
      */
     #[Test]
     #[DataProvider('misconfigurations')]
+    #[Group('fail-closed')]
     public function misconfiguredRulesThrow(TransformerCode $code, TransformationRule $rule, array $parameters, string $ending): void
     {
         self::assertRefused($code, $rule, $parameters);
@@ -174,5 +178,25 @@ final class TextRulesTest extends RuleTestCase
         $this->expectException(InvalidRuleException::class);
         $this->expectExceptionMessageMatches('/' . preg_quote($ending, '/') . '\z/');
         $rule->transform(12, self::context($parameters));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aValueTooShortToKeepBothEndsIsMaskedWhole(): void
+    {
+        self::assertTransforms('*', new MaskRule(), 'a');
+        self::assertTransforms('***', new MaskRule(), 'abc');
+        self::assertTransforms('******', new MaskRule(), 'abcdef');
+        self::assertTransforms('**', new MaskRule(), 'çã', ['keep_start' => 2, 'keep_end' => 1]);
+    }
+    #[Test]
+    #[Group('fail-closed')]
+    public function aLongRunOfFlagsTakesTimeInProportion(): void
+    {
+        $flags = str_repeat('🇧🇷', 25_000);
+        $startedAt = hrtime(true);
+
+        self::assertSame($flags, (new ReverseRule())->transform($flags, self::context()));
+        self::assertLessThan(3_000_000_000, hrtime(true) - $startedAt, 'The work grows faster than the text.');
     }
 }

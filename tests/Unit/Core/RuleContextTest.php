@@ -16,6 +16,7 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
 use KaririCode\Transformer\Exception\TransformerCode;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -95,6 +96,7 @@ final class RuleContextTest extends TestCase
      */
     #[Test]
     #[DataProvider('refusals')]
+    #[Group('fail-closed')]
     public function wrongParametersAreTheApplicationsMistake(Closure $read, TransformerCode $code, string $ending): void
     {
         $context = new RuleContext(field: 'age', parameters: ['int' => 3, 'float' => 1.5, 'text' => 'x', 'null' => null, 'nan' => NAN]);
@@ -248,6 +250,14 @@ final class RuleContextTest extends TestCase
         yield 'smallest int as a float' => [(float) PHP_INT_MIN, PHP_INT_MIN];
         yield 'fraction' => [1.5, null];
         yield 'beyond the ints' => ['9223372036854775808', null];
+        yield 'padded exponent string' => [" 1.50E3\n", 1500];
+        yield 'signed whole string' => ['-040.0', -40];
+        yield 'signed zero string' => ['-0.0', 0];
+        yield 'exact beyond 2^53' => ['9007199254740992.0', 9_007_199_254_740_992];
+        yield 'round number beyond 2^53' => ['1e17', 100_000_000_000_000_000];
+        yield 'a digit a float cannot hold' => ['9007199254740993.0', null];
+        yield 'a fraction a float cannot hold' => ['9007199254740991.4', null];
+        yield 'a fraction too small for a float' => ['1e-400', null];
         yield 'text' => ['x', null];
         yield 'true' => [true, null];
     }
@@ -257,5 +267,25 @@ final class RuleContextTest extends TestCase
     public function integralNumbersReadAsIntegers(mixed $value, ?int $expected): void
     {
         self::assertSame($expected, NumericValue::integer($value));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function textWithANulByteIsNotADate(): void
+    {
+        $utc = new DateTimeZone('UTC');
+
+        self::assertNull(DateValue::parse(value: "\0", format: 'd/m/Y', zone: $utc));
+        self::assertNull(DateValue::parse(value: "28/11/2026\0", format: 'd/m/Y', zone: $utc));
+        self::assertNull(DateValue::parse(value: "28/11/2026\0", format: 'd/m/Y+', zone: $utc));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aTimeZoneWithANulByteIsRefused(): void
+    {
+        $this->expectExceptionObject(InvalidRuleException::timezoneInvalid('d'));
+
+        DateValue::zone(new RuleContext(field: 'd', parameters: ['timezone' => "UTC\0"]));
     }
 }

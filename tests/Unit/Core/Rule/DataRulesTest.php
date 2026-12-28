@@ -23,6 +23,7 @@ use KaririCode\Transformer\Core\Rule\Structure\UnflattenRule;
 use KaririCode\Transformer\Tests\Support\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 
@@ -138,6 +139,9 @@ final class DataRulesTest extends RuleTestCase
         yield 'unflatten: a value where a branch is needed' => [['a' => 1, 'a.b' => 2], new UnflattenRule(), ['a' => 1, 'a.b' => 2]];
         yield 'unflatten: a branch where a value goes' => [['a.b' => 1, 'a' => 2], new UnflattenRule(), ['a.b' => 1, 'a' => 2]];
         yield 'unflatten: one place twice' => [['a.b' => 1, 'a' => ['b' => 2]], new UnflattenRule(), ['a.b' => 1, 'a' => ['b' => 2]]];
+        yield 'unflatten: a null where a branch is needed' => [['a' => null, 'a.b' => 1], new UnflattenRule(), ['a' => null, 'a.b' => 1]];
+        yield 'unflatten: a branch where a null goes' => [['a.b' => 1, 'a' => null], new UnflattenRule(), ['a.b' => 1, 'a' => null]];
+        yield 'unflatten: a null value' => [['a' => ['b' => null]], new UnflattenRule(), ['a.b' => null]];
         yield 'unflatten: not an array' => ['a', new UnflattenRule(), 'a'];
         yield 'pluck: dotted field' => [['a@x', null, null], new PluckRule(), [['contact' => ['email' => 'a@x']], ['x' => 1], 'no'], ['field' => 'contact.email']];
         yield 'pluck: keys renumbered' => [[1, 2], new PluckRule(), ['k' => ['id' => 1], 'j' => ['id' => 2]], ['field' => 'id']];
@@ -231,6 +235,7 @@ final class DataRulesTest extends RuleTestCase
      */
     #[Test]
     #[DataProvider('misconfigurations')]
+    #[Group('fail-closed')]
     public function misconfiguredRulesThrow(TransformerCode $code, TransformationRule $rule, array $parameters, string $ending): void
     {
         self::assertRefused($code, $rule, $parameters);
@@ -238,5 +243,148 @@ final class DataRulesTest extends RuleTestCase
         $this->expectException(InvalidRuleException::class);
         $this->expectExceptionMessageMatches('/' . preg_quote($ending, '/') . '\z/');
         $rule->transform(12, self::context($parameters));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function textThatDoesNotDecodeWholeIsLeftAsItIs(): void
+    {
+        foreach (["a,b\n1,2,3", "a,b\n1", "a,a\n1,2", "a,b\n1,\"2", '"a"b,c'] as $csv) {
+            self::assertTransforms($csv, new CsvToArrayRule(), $csv);
+        }
+
+        foreach (['{"a":', '{"a":1}}', "\"\xff\"", str_repeat('[', 513) . str_repeat(']', 513)] as $json) {
+            self::assertTransforms($json, new JsonDecodeRule(), $json);
+        }
+
+        foreach (['YR==', 'YWJ', '!!!', "YWJj\0"] as $base64) {
+            self::assertTransforms($base64, new Base64DecodeRule(), $base64);
+        }
+    }
+    #[Test]
+    #[Group('fail-closed')]
+    public function aKeyOfTooManySegmentsIsLeftAsItIs(): void
+    {
+        foreach ([513, 4001, 50_001] as $segments) {
+            $hostile = ['x.y' => 1, implode('.', array_fill(0, $segments, 'a')) => 1];
+
+            self::assertSame($hostile, (new UnflattenRule())->transform($hostile, self::context()));
+        }
+
+        $longest = [implode('.', array_fill(0, 512, 'a')) => 1];
+        $tree = (new UnflattenRule())->transform($longest, self::context());
+
+        self::assertNotSame($longest, $tree);
+        self::assertSame($longest, (new FlattenRule())->transform($tree, self::context()));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function manyKeysTakeTimeInProportion(): void
+    {
+        $flat = [];
+
+        for ($index = 0; $index < 40_000; ++$index) {
+            $flat['k' . $index] = $index;
+        }
+
+        $startedAt = hrtime(true);
+
+        self::assertSame($flat, (new FlattenRule())->transform($flat, self::context()));
+        self::assertSame($flat, (new UnflattenRule())->transform($flat, self::context()));
+        self::assertLessThan(3_000_000_000, hrtime(true) - $startedAt, 'The work grows faster than the number of keys.');
+    }
+
+    /** @return iterable<string, array{array<array-key, mixed>}> */
+    public static function inputsWhosePathsDoNotFit(): iterable
+    {
+        yield 'a long key above many values' => [[str_repeat('k', 20_000) => array_fill(0, 8_000, 0)]];
+
+        $chain = ['value' => 0];
+
+        for ($level = 0; $level < 500; ++$level) {
+            $chain = [str_repeat('k', 1_000) => $chain];
+        }
+
+        yield 'long keys in a chain' => [$chain];
+        yield 'one byte over the limit' => [[str_repeat('k', 8_388_608) => ['x' => 0]]];
+        yield 'paths of 15 MiB from 34 KB of keys' => [[str_repeat('k', 2_000) => array_fill(0, 8_192, 0)]];
+    }
+
+    /** @param array<array-key, mixed> $hostile */
+    #[Group('fail-closed')]
+    #[DataProvider('inputsWhosePathsDoNotFit')]
+    #[Test]
+    public function flattenRefusesAnArrayWhosePathsWouldFillTheMemory(array $hostile): void
+    {
+        memory_reset_peak_usage();
+        $before = memory_get_usage();
+        $result = (new FlattenRule())->transform($hostile, self::context());
+
+        self::assertLessThan(80 * 1_048_576, memory_get_peak_usage() - $before);
+        self::assertTrue($hostile === $result, 'The array must come back unchanged.');
+    }
+
+    #[Test]
+    public function flattenWritesPathsUpToItsLimit(): void
+    {
+        $key = str_repeat('k', 8_388_607);
+
+        self::assertTrue([$key . '.x' => 0] === (new FlattenRule())->transform([$key => ['x' => 0]], self::context()));
+    }
+
+    /** @return iterable<string, array{array<array-key, mixed>, bool}> */
+    public static function arraysAtTheLimitsOfFlatten(): iterable
+    {
+        yield '1 MiB of paths' => [[str_repeat('k', 1_019) => array_fill(0, 1_024, 0), str_repeat('p', 91) => 0], true];
+        yield '1 MiB of paths and one byte' => [[str_repeat('k', 1_019) => array_fill(0, 1_024, 0), str_repeat('p', 92) => 0], false];
+        yield 'paths of 32 times the keys' => [[str_repeat('k', 203) => array_fill(0, 8_192, 0), str_repeat('p', 5_131) => 0], true];
+        yield 'paths of a little more than 32 times the keys' => [[str_repeat('k', 203) => array_fill(0, 8_192, 0), str_repeat('p', 5_130) => 0], false];
+    }
+
+    /** @param array<array-key, mixed> $array */
+    #[DataProvider('arraysAtTheLimitsOfFlatten')]
+    #[Test]
+    public function flattenRefusesPathsFarLargerThanTheKeys(array $array, bool $written): void
+    {
+        self::assertSame($written, (new FlattenRule())->transform($array, self::context()) !== $array);
+    }
+
+    #[Test]
+    public function flattenWritesTheRecordsOfALargeImport(): void
+    {
+        $record = ['customer' => ['name' => 'Ana', 'address' => ['street' => 'Rua A', 'city' => 'Crato']], 'tags' => ['a', 'b']];
+        $flat = (new FlattenRule())->transform(array_fill(0, 20_000, $record), self::context());
+
+        self::assertIsArray($flat);
+        self::assertCount(100_000, $flat);
+        self::assertSame('Crato', $flat['19999.customer.address.city'] ?? null);
+    }
+
+    #[Group('fail-closed')]
+    #[Test]
+    public function flattenLeavesAnArrayThatContainsItselfAsItIs(): void
+    {
+        $endless = [];
+        $endless[''] = &$endless;
+        $result = (new FlattenRule())->transform($endless, self::context());
+
+        self::assertIsArray($result);
+        self::assertSame([''], array_keys($result));
+    }
+
+    #[Test]
+    public function unflattenLeavesTheArrayOfTheCallerAloneWhenItHoldsReferences(): void
+    {
+        $address = ['city' => 'Recife'];
+        $list = ['a' => 1];
+        $form = ['user' => ['name' => 'Ana', 'address' => &$address], 'user.address.zip' => '50000', '1' => &$list, '1.b' => 2];
+        $before = serialize([$address, $list, $form]);
+
+        self::assertSame(
+            ['user' => ['name' => 'Ana', 'address' => ['city' => 'Recife', 'zip' => '50000']], 1 => ['a' => 1, 'b' => 2]],
+            (new UnflattenRule())->transform($form, self::context()),
+        );
+        self::assertSame($before, serialize([$address, $list, $form]));
     }
 }
