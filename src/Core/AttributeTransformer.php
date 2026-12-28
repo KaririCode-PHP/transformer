@@ -17,7 +17,7 @@ use KaririCode\Transformer\Core\Result\TransformedObject;
  * Reads an object's #[Transform] attributes through a kariricode/contract
  * PropertyInspector, transforms the property values with the engine, and
  * writes the changed values to a copy through a PropertyChangeApplier,
- * so readonly DTOs work (kariricode/property-inspector 3 implements
+ * so readonly DTOs work (kariricode/property-inspector implements
  * both). The object passed in is never modified.
  *
  * Preconditions: the inspector decides what an unreadable property means;

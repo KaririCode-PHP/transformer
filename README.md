@@ -115,7 +115,9 @@ stay the application's work.
 
 ## Requirements
 
-PHP 8.4 or later.
+PHP 8.4 or later, with the mbstring extension.
+Composer installs kariricode/contract and kariricode/exception (2.0.3 or
+later, or 3.x).
 
 ## Installation
 

@@ -33,6 +33,6 @@ kariricode/contract container ─► TransformerServiceProvider: registry, engin
 | [ADR-010](adr/ADR-010-specification-4.8.1-failures-and-a-transform-lane.md) | Specification 4.8.1: one rule per named constructor, typed failure data, a transform lane |
 | [SPEC-001](spec/SPEC-001-transformation-engine.md) | The engine: rules, context, definitions, results, attributes, configuration |
 | [SPEC-002](spec/SPEC-002-rule-reference.md) | The 32 rules |
-| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 4.1.0 against Specification 4.8.1 |
+| [QD-V480-COMPLIANCE](quality/QD-V480-COMPLIANCE.md) | Measured gate results of 4.2.0 against Specification 4.8.1 |
 | [QD-V460-COMPLIANCE](quality/QD-V460-COMPLIANCE.md) | Measured gate results of 4.0.0 against Specification 4.6 |
 | [QD-V433-COMPLIANCE](quality/QD-V433-COMPLIANCE.md) | Quality record against Spec V4.3.3 |
