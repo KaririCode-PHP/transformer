@@ -348,7 +348,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 |---|---|
 | KaririCode Specification | 4.8.1 |
 | ARFA | 1.3, level 1 |
-| OWASP ASVS | 5.0, level 2 |
+| [OWASP ASVS](SECURITY.md#asvs-50) | 5.0, level 2 |
 | Error codes | TRF 3400–3499 |
 
 The current engineering target is Specification 4.10.3 with admitted DevKit 1.14.2; the declared 4.8.1 conformance is unchanged and the new target does not establish admission.
