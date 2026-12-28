@@ -10,9 +10,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
-- `flatten` leaves the array unchanged when its paths take more than 16 MiB together, or more
-  than 1 MiB and more than 32 times the size of its keys. `unflatten` leaves it unchanged when
-  a key has more than 512 parts. Before, a small input could exhaust the memory and end the
+- `flatten` leaves the array unchanged when its paths, those of the arrays inside it included,
+  take more than 16 MiB together, or more than 1 MiB and more than 32 times the size of its keys.
+  Deeply nested data with long names, which 4.2 converted slowly, can reach this at less than
+  2 MB of JSON: flatten it in parts. `unflatten` leaves the array unchanged when a key has more
+  than 512 parts. Before, a small input could exhaust the memory and end the
   process.
 - `flatten`, `unflatten` and `reverse` take time in proportion to the input. Before, some
   inputs took many seconds.

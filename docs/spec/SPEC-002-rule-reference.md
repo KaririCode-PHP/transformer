@@ -53,7 +53,8 @@ invalid UTF-8 becomes "?" first.
 All four parse strictly (`Core\DateValue`): fields the format does not
 name are zero, dates PHP would move, trailing characters and text with a
 NUL byte are not dates, and the text is read in `timezone` (an identifier, default UTC)
-unless it names its own zone. `now` (a DateTimeInterface, default the
+unless it names its own zone. As in PHP, `Y` reads one to four digits, so "01/02/26" in
+`d/m/Y` is the year 26; `y` reads years of two digits. `now` (a DateTimeInterface, default the
 current time) fixes the clock.
 
 | Alias | Name | Parameters | Result for strings |

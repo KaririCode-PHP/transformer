@@ -267,7 +267,9 @@ parameters and output. Points worth knowing:
   cutting it; check the type you get back.
 - `mask` masks a string too short to keep both ends entirely.
 - The date rules read the text in `timezone` (UTC unless set); `age` and
-  `relative_date` take `now` for a fixed clock.
+  `relative_date` take `now` for a fixed clock. As in PHP, `Y` also takes fewer
+  than four digits: "01/02/26" read with `d/m/Y` is the year 26. Give `y` for
+  years of two digits.
 - `cnpj_to_digits` keeps letters (IN RFB nº 2.229/2024); the document
   rules convert the shapes kariricode/validator accepts and nothing
   else, and do not check digits.
@@ -380,8 +382,11 @@ declared one.
   ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
 - `flatten` repeats the whole path in the key of each value, so a long key above
   many values gives a result far larger than the input. The array comes out
-  unchanged when its paths take more than 16 MiB together, or more than 1 MiB and
-  more than 32 times the size of its keys. Bound the size of a request before you
+  unchanged when its paths, those of the arrays inside it included, take more than
+  16 MiB together, or more than 1 MiB and more than 32 times the size of its keys.
+  Deeply nested data with long names can reach this at less than 2 MB of JSON:
+  flatten it in parts. An array left unchanged is still an array, so look in the
+  record of changes whether the rule ran. Bound the size of a request before you
   flatten it ([threat model](SECURITY.md#threat-model)).
 - `unflatten` leaves the array unchanged when a key has more than 512 parts
   ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
