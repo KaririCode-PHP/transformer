@@ -307,7 +307,8 @@ final class DataRulesTest extends RuleTestCase
         }
 
         yield 'long keys in a chain' => [$chain];
-        yield 'one byte over the limit' => [[str_repeat('k', 16_777_216) => ['x' => 0]]];
+        yield 'one byte over the limit' => [[str_repeat('k', 8_388_608) => ['x' => 0]]];
+        yield 'paths of 15 MiB from 34 KB of keys' => [[str_repeat('k', 2_000) => array_fill(0, 8_192, 0)]];
     }
 
     /** @param array<array-key, mixed> $hostile */
@@ -327,9 +328,49 @@ final class DataRulesTest extends RuleTestCase
     #[Test]
     public function flattenWritesPathsUpToItsLimit(): void
     {
-        $key = str_repeat('k', 16_777_215);
+        $key = str_repeat('k', 8_388_607);
 
         self::assertTrue([$key . '.x' => 0] === (new FlattenRule())->transform([$key => ['x' => 0]], self::context()));
+    }
+
+    /** @return iterable<string, array{array<array-key, mixed>, bool}> */
+    public static function arraysAtTheLimitsOfFlatten(): iterable
+    {
+        yield '1 MiB of paths' => [[str_repeat('k', 1_019) => array_fill(0, 1_024, 0), str_repeat('p', 91) => 0], true];
+        yield '1 MiB of paths and one byte' => [[str_repeat('k', 1_019) => array_fill(0, 1_024, 0), str_repeat('p', 92) => 0], false];
+        yield 'paths of 32 times the keys' => [[str_repeat('k', 203) => array_fill(0, 8_192, 0), str_repeat('p', 5_131) => 0], true];
+        yield 'paths of a little more than 32 times the keys' => [[str_repeat('k', 203) => array_fill(0, 8_192, 0), str_repeat('p', 5_130) => 0], false];
+    }
+
+    /** @param array<array-key, mixed> $array */
+    #[DataProvider('arraysAtTheLimitsOfFlatten')]
+    #[Test]
+    public function flattenRefusesPathsFarLargerThanTheKeys(array $array, bool $written): void
+    {
+        self::assertSame($written, (new FlattenRule())->transform($array, self::context()) !== $array);
+    }
+
+    #[Test]
+    public function flattenWritesTheRecordsOfALargeImport(): void
+    {
+        $record = ['customer' => ['name' => 'Ana', 'address' => ['street' => 'Rua A', 'city' => 'Crato']], 'tags' => ['a', 'b']];
+        $flat = (new FlattenRule())->transform(array_fill(0, 20_000, $record), self::context());
+
+        self::assertIsArray($flat);
+        self::assertCount(100_000, $flat);
+        self::assertSame('Crato', $flat['19999.customer.address.city'] ?? null);
+    }
+
+    #[Group('fail-closed')]
+    #[Test]
+    public function flattenLeavesAnArrayThatContainsItselfAsItIs(): void
+    {
+        $endless = [];
+        $endless[''] = &$endless;
+        $result = (new FlattenRule())->transform($endless, self::context());
+
+        self::assertIsArray($result);
+        self::assertSame([''], array_keys($result));
     }
 
     #[Test]

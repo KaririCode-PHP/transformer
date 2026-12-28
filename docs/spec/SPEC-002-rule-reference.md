@@ -84,7 +84,7 @@ digits.
 
 | Alias | Name | Parameters | Result for arrays |
 |---|---|---|---|
-| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path, repeated whole in each key; empty arrays are leaves; unchanged when two paths collide or when the paths of all branches and leaves take more than 32 MiB together |
+| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path, repeated whole in each key; empty arrays are leaves; unchanged when two paths collide, or when the paths of all branches and leaves take more than 16 MiB together, or more than 1 MiB and more than 32 times the bytes of the keys (each key counted with two bytes for its value) |
 | unflatten | structure.unflatten | `separator` (non-empty, default `.`) | keys split into nested arrays (integer keys kept, merged into array values); unchanged when two keys need the same place or a key has more than 512 segments |
 | pluck | structure.pluck | `field` (string, required; a dotted path, literal keys first) | the list of each record's field, null where it is missing |
 | group_by | structure.group_by | `field` (string, required; a dotted path) | records grouped under their field's value, in order; unchanged when a record is not an array or its field is missing or not an int or a string |

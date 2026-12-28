@@ -116,8 +116,7 @@ stay the application's work.
 ## Requirements
 
 PHP 8.4 or later, with the mbstring extension.
-Composer installs kariricode/contract and kariricode/exception (2.0.3 or
-later, or 3.x).
+Composer installs kariricode/contract and kariricode/exception (3.x).
 
 ## Installation
 
@@ -381,8 +380,9 @@ declared one.
   ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
 - `flatten` repeats the whole path in the key of each value, so a long key above
   many values gives a result far larger than the input. The array comes out
-  unchanged when its paths take more than 32 MiB together. Bound the size of a
-  request before you flatten it ([threat model](SECURITY.md#threat-model)).
+  unchanged when its paths take more than 16 MiB together, or more than 1 MiB and
+  more than 32 times the size of its keys. Bound the size of a request before you
+  flatten it ([threat model](SECURITY.md#threat-model)).
 - `unflatten` leaves the array unchanged when a key has more than 512 parts
   ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
 - Paths have no wildcard: to convert a field of every record in a list, call

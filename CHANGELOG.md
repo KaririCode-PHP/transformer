@@ -10,15 +10,16 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
-- `flatten` leaves the array unchanged when its paths take more than 32 MiB together, and
-  `unflatten` when a key has more than 512 parts. Before, a small input could exhaust the
-  memory and end the process.
+- `flatten` leaves the array unchanged when its paths take more than 16 MiB together, or more
+  than 1 MiB and more than 32 times the size of its keys. `unflatten` leaves it unchanged when
+  a key has more than 512 parts. Before, a small input could exhaust the memory and end the
+  process.
 - `flatten`, `unflatten` and `reverse` take time in proportion to the input. Before, some
   inputs took many seconds.
 - `relative_date` leaves a timestamp unchanged when its distance from `now` does not fit
   an int. PHP's `TypeError` used to reach the caller.
-- `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text with a
-  NUL byte unchanged. PHP's `ValueError` used to reach the caller
+- `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text that PHP's
+  date parser refuses with a `ValueError` unchanged. The error used to reach the caller
   and end the request.
 - A NUL byte in a `timezone` parameter throws `InvalidRuleException` (TRF_3405), as any
   other unknown time zone does.
