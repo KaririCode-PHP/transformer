@@ -19,7 +19,8 @@ use KaririCode\Transformer\Core\NumericValue;
  * 'decimals' places (2 unless set), 'dec_point' ("." unless set) and
  * 'thousands' ("," unless set), followed by 'suffix' ("%" unless set):
  * 0.125 becomes "12.50%". A value that rounds to zero has no sign.
- * Non-numbers are returned unchanged.
+ * Non-numbers, and numbers whose percentage is past the largest float,
+ * are returned unchanged.
  *
  * Preconditions: 'decimals' is an integer of 0 or more; 'dec_point', 'thousands' and 'suffix' are strings.
  *
@@ -59,7 +60,13 @@ final readonly class PercentageRule implements TransformationRule, DeclaresParam
             return $value;
         }
 
-        $rounded = round((float) $number * 100.0, $decimals);
+        $percentage = is_int($number) ? $number * 100 : $number * 100.0;
+
+        if (is_float($percentage) && !is_finite($percentage)) {
+            return $value;
+        }
+
+        $rounded = is_int($percentage) ? $percentage : round($percentage, $decimals);
         $text = number_format(num: abs($rounded), decimals: $decimals, decimal_separator: $point, thousands_separator: $thousands);
 
         return ($rounded < 0 ? '-' : '') . $text . $suffix;

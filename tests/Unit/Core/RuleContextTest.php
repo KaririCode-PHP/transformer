@@ -250,6 +250,14 @@ final class RuleContextTest extends TestCase
         yield 'smallest int as a float' => [(float) PHP_INT_MIN, PHP_INT_MIN];
         yield 'fraction' => [1.5, null];
         yield 'beyond the ints' => ['9223372036854775808', null];
+        yield 'padded exponent string' => [" 1.50E3\n", 1500];
+        yield 'signed whole string' => ['-040.0', -40];
+        yield 'signed zero string' => ['-0.0', 0];
+        yield 'exact beyond 2^53' => ['9007199254740992.0', 9_007_199_254_740_992];
+        yield 'round number beyond 2^53' => ['1e17', 100_000_000_000_000_000];
+        yield 'a digit a float cannot hold' => ['9007199254740993.0', null];
+        yield 'a fraction a float cannot hold' => ['9007199254740991.4', null];
+        yield 'a fraction too small for a float' => ['1e-400', null];
         yield 'text' => ['x', null];
         yield 'true' => [true, null];
     }

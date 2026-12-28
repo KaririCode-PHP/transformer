@@ -44,6 +44,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   it failed at run time.
 - `unflatten` leaves the array unchanged when one key holds null and another needs its
   place. The null used to be lost.
+- `currency_format` keeps every digit of an int above 2^53, and `percentage` every digit
+  while the product fits an int.
+- `percentage` leaves a number unchanged when its percentage is past the largest float,
+  instead of writing "inf%".
+- `ordinal` and `number_to_words` leave text unchanged when a float would drop some of its
+  digits, such as "9007199254740993.0".
 
 ## [4.2.1] - 2026-12-20
 

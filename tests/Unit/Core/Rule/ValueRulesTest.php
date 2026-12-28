@@ -84,6 +84,8 @@ final class ValueRulesTest extends RuleTestCase
         yield 'currency_format: rounds to zero without a sign' => ['0.00', new CurrencyFormatRule(), -0.001];
         yield 'currency_format: zero' => ['$0.00', new CurrencyFormatRule(), 0, ['prefix' => '$']];
         yield 'currency_format: smallest negative amount shown' => ['-0.01', new CurrencyFormatRule(), -0.005];
+        yield 'currency_format: an integer past 2^53 keeps its digits' => ['9,007,199,254,740,993.00', new CurrencyFormatRule(), 9_007_199_254_740_993];
+        yield 'currency_format: smallest int' => ['-$9,223,372,036,854,775,808.00', new CurrencyFormatRule(), PHP_INT_MIN, ['prefix' => '$']];
         yield 'currency_format: not a number' => ['x', new CurrencyFormatRule(), 'x'];
         yield 'percentage: ratio' => ['12.50%', new PercentageRule(), 0.125];
         yield 'percentage: no decimals' => ['13%', new PercentageRule(), 0.125, ['decimals' => 0]];
@@ -92,6 +94,8 @@ final class ValueRulesTest extends RuleTestCase
         yield 'percentage: Brazilian' => ['1.250,5 %', new PercentageRule(), 12.505, ['decimals' => 1, 'dec_point' => ',', 'thousands' => '.', 'suffix' => ' %']];
         yield 'percentage: negative' => ['-50.00%', new PercentageRule(), -0.5];
         yield 'percentage: rounds to zero without a sign' => ['0.00%', new PercentageRule(), -0.00001];
+        yield 'percentage: an integer past 2^53 keeps its digits' => ['900,719,925,474,099,300.00%', new PercentageRule(), 9_007_199_254_740_993];
+        yield 'percentage: a product past the largest int' => ['922,337,203,685,477,580,800.00%', new PercentageRule(), PHP_INT_MAX];
         yield 'percentage: not a number' => [true, new PercentageRule(), true];
         yield 'ordinal: 1st' => ['1st', new OrdinalRule(), 1];
         yield 'ordinal: 2nd' => ['2nd', new OrdinalRule(), 2];
@@ -109,6 +113,8 @@ final class ValueRulesTest extends RuleTestCase
         yield 'ordinal: 0th' => ['0th', new OrdinalRule(), 0];
         yield 'ordinal: negative' => ['-1st', new OrdinalRule(), -1];
         yield 'ordinal: fraction kept' => [1.5, new OrdinalRule(), 1.5];
+        yield 'ordinal: text with a zero fraction' => ['42nd', new OrdinalRule(), '42.0'];
+        yield 'ordinal: text a float would round kept' => ['09007199254740993', new OrdinalRule(), '09007199254740993'];
         yield 'ordinal: not a number' => ['first', new OrdinalRule(), 'first'];
         yield 'number_to_words: zero' => ['zero', new NumberToWordsRule(), 0];
         yield 'number_to_words: units' => ['seven', new NumberToWordsRule(), 7];
@@ -228,5 +234,9 @@ final class ValueRulesTest extends RuleTestCase
         $now = ['from' => 'U', 'now' => new DateTimeImmutable('2026-11-28 12:00:00', new DateTimeZone('UTC'))];
 
         self::assertTransforms('-9223372036854775807', new RelativeDateRule(), '-9223372036854775807', $now);
+
+        foreach (['1e307', '-1e307', 1e307] as $hostile) {
+            self::assertTransforms($hostile, new PercentageRule(), $hostile);
+        }
     }
 }

@@ -68,12 +68,15 @@ current time) fixes the clock.
 Numbers are read by one reader (`Core\NumericValue`): ints, finite
 floats and numeric strings; booleans, INF, NAN and other strings are
 not numbers. `ordinal` and `number_to_words` take integral numbers only
-(42, 42.0, "42", "1e3").
+(42, 42.0, "42", "1e3"); text with digits that a float drops
+("9007199254740993.0") is unchanged. `currency_format` and `percentage`
+read text that is not a plain int as a float, which holds 15 significant
+digits.
 
 | Alias | Name | Parameters | Result for numbers |
 |---|---|---|---|
-| currency_format | numeric.currency_format | `decimals` (int ≥ 0, default 2), `dec_point` (default `.`), `thousands` (default `,`), `prefix`, `suffix` (default empty) | rounded, formatted with number_format(); the minus sign before the prefix ("-R$ 1.234,50"); an amount that rounds to zero has no sign |
-| percentage | numeric.percentage | `decimals` (int ≥ 0, default 2), `dec_point`, `thousands`, `suffix` (default `%`) | the number times 100, formatted the same way ("12.50%") |
+| currency_format | numeric.currency_format | `decimals` (int ≥ 0, default 2), `dec_point` (default `.`), `thousands` (default `,`), `prefix`, `suffix` (default empty) | rounded, formatted with number_format(); the minus sign before the prefix ("-R$ 1.234,50"); an amount that rounds to zero has no sign; an int keeps all its digits |
+| percentage | numeric.percentage | `decimals` (int ≥ 0, default 2), `dec_point`, `thousands`, `suffix` (default `%`) | the number times 100, formatted the same way ("12.50%"); unchanged when the product is not finite |
 | ordinal | numeric.ordinal | — | the number with its English suffix (1st, 2nd, 3rd, 11th, 21st, 101st, -1st) |
 | number_to_words | numeric.number_to_words | — | English words, short scale, British "and" ("one thousand two hundred and thirty-four"; "minus …"); every int but PHP_INT_MIN |
 
