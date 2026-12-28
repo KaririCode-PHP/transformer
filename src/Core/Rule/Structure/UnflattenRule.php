@@ -75,9 +75,7 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
 
     /**
      * Writes into the tree in place: a copy for each key would make the
-     * work grow with the square of the number of keys. An array of the
-     * caller that a PHP reference shares is copied first, so the write
-     * does not reach the caller.
+     * work grow with the square of the number of keys.
      *
      * @param array<array-key, mixed> $tree
      * @param non-empty-list<string>  $segments
@@ -94,12 +92,10 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
                 $branch[$segment] = [];
             }
 
+            $branch = self::withoutReference(branch: $branch, segment: $segment);
+
             if (!is_array($branch[$segment])) {
                 return false;
-            }
-
-            if (\ReflectionReference::fromArrayElement($branch, array_key_first([$segment => null])) !== null) {
-                $branch = array_replace($branch, [$segment => $branch[$segment]]);
             }
 
             $branch = &$branch[$segment];
@@ -112,6 +108,22 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
         $branch += [$last => $item];
 
         return true;
+    }
+
+    /**
+     * An element that a PHP reference shares with the data of the caller becomes a copy, so that a write
+     * into it stays in the tree.
+     *
+     * @param array<array-key, mixed> $branch
+     *
+     * @return array<array-key, mixed>
+     */
+    private static function withoutReference(array $branch, string $segment): array
+    {
+        // The key as PHP stores it: "1" is the int 1.
+        $key = array_key_first([$segment => null]);
+
+        return \ReflectionReference::fromArrayElement($branch, $key) === null ? $branch : array_replace($branch, [$key => $branch[$key]]);
     }
 
     #[\Override]

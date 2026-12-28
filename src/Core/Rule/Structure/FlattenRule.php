@@ -50,10 +50,13 @@ final readonly class FlattenRule implements TransformationRule, DeclaresParamete
             throw InvalidRuleException::separatorEmpty($context->field);
         }
 
-        $leaves = [];
-        $room = self::MAX_PATH_BYTES;
+        if (!is_array($value) || self::room(array: $value, prefix: 0, separator: strlen($separator), room: self::MAX_PATH_BYTES) < 0) {
+            return $value;
+        }
 
-        return is_array($value) && self::collect(array: $value, prefix: '', separator: $separator, leaves: $leaves, room: $room) ? $leaves : $value;
+        $leaves = [];
+
+        return self::collect(array: $value, prefix: '', separator: $separator, leaves: $leaves) ? $leaves : $value;
     }
 
     #[\Override]
@@ -63,28 +66,51 @@ final readonly class FlattenRule implements TransformationRule, DeclaresParamete
     }
 
     /**
+     * Counts before any path is built, so an array that does not fit takes no memory.
+     *
+     * @param array<array-key, mixed> $array
+     * @param int                     $prefix    the bytes of the path above the array, with its separator
+     * @param int                     $separator the bytes of the separator
+     * @param int                     $room      the bytes that the paths may still take
+     *
+     * @return int the bytes left after every branch and leaf, or a negative number when the paths do not fit
+     */
+    private static function room(array $array, int $prefix, int $separator, int $room): int
+    {
+        /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
+        foreach ($array as $key => $item) {
+            $path = $prefix + strlen((string) $key);
+            $room -= $path;
+
+            if ($room >= 0 && is_array($item) && $item !== []) {
+                $room = self::room(array: $item, prefix: $path + $separator, separator: $separator, room: $room);
+            }
+
+            if ($room < 0) {
+                break;
+            }
+        }
+
+        return $room;
+    }
+
+    /**
      * Adds the leaves to one array in place: joining an array per level
      * would make the work grow with the square of the number of keys.
      *
      * @param array<array-key, mixed> $array
      * @param array<array-key, mixed> $leaves
-     * @param int                     $room   the bytes that the next paths may take
      *
-     * @return bool false when two paths collide or the paths take too much memory
+     * @return bool false when two paths collide
      */
-    private static function collect(array $array, string $prefix, string $separator, array &$leaves, int &$room): bool
+    private static function collect(array $array, string $prefix, string $separator, array &$leaves): bool
     {
         /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         foreach ($array as $key => $item) {
             $path = $prefix . $key;
-            $room -= strlen($path);
-
-            if ($room < 0) {
-                return false;
-            }
 
             if (is_array($item) && $item !== []) {
-                if (!self::collect(array: $item, prefix: $path . $separator, separator: $separator, leaves: $leaves, room: $room)) {
+                if (!self::collect(array: $item, prefix: $path . $separator, separator: $separator, leaves: $leaves)) {
                     return false;
                 }
             } elseif (array_key_exists($path, $leaves)) {

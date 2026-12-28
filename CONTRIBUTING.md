@@ -1,7 +1,7 @@
 # Contributing to KaririCode Transformer
 
 Part of the KaririCode Framework. Contributions follow **ARFA 1.3 (Level 1)**
-and the **KaririCode Specification V4.10.3**. A pull request is mergeable only
+and the **KaririCode Specification V4.11.0**. A pull request is mergeable only
 when `composer check` and the other jobs of the CI workflow pass.
 
 ## Requirements
@@ -57,14 +57,14 @@ in the QD-V433 record.
    parsed through `Core\DateValue`, numbers through `Core\NumericValue`.
 7. Every exception carries a code from block 3400–3499 and implements
    `Exception\TransformerException` (ADR-004); `src` throws no SPL exception.
-8. Calls with three or more arguments name them (Spec V4.3.3 §30).
+8. Calls with three or more arguments name them (Spec V4.11.0 §30).
 9. A new built-in rule gets an alias in `InMemoryRuleRegistry`, an entry
    in SPEC-002 and cases in its suite, including the misconfigurations.
 
 ### Documentation
 
 - Every type has a docblock with its role, preconditions, thread safety,
-  side effects, an example and references (Spec V4.3.3 §17).
+  side effects, an example and references (Spec V4.11.0 §17).
 - No tautological docs ("Gets the…", "Transforms the…", "Represents a…")
   and no `{@inheritDoc}`.
 

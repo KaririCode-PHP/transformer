@@ -338,13 +338,12 @@ final class DataRulesTest extends RuleTestCase
         $address = ['city' => 'Recife'];
         $list = ['a' => 1];
         $form = ['user' => ['name' => 'Ana', 'address' => &$address], 'user.address.zip' => '50000', '1' => &$list, '1.b' => 2];
+        $before = serialize([$address, $list, $form]);
 
         self::assertSame(
             ['user' => ['name' => 'Ana', 'address' => ['city' => 'Recife', 'zip' => '50000']], 1 => ['a' => 1, 'b' => 2]],
             (new UnflattenRule())->transform($form, self::context()),
         );
-        self::assertSame(['city' => 'Recife'], $address);
-        self::assertSame(['a' => 1], $list);
-        self::assertSame(['user' => ['name' => 'Ana', 'address' => ['city' => 'Recife']], 'user.address.zip' => '50000', 1 => ['a' => 1], '1.b' => 2], $form);
+        self::assertSame($before, serialize([$address, $list, $form]));
     }
 }

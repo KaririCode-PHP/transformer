@@ -6,6 +6,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+## [4.3.0] - 2026-12-28
+
 ### Security
 
 - `flatten` leaves the array unchanged when its paths take more than 32 MiB together, and
@@ -16,7 +18,7 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - `relative_date` leaves a timestamp unchanged when its distance from `now` does not fit
   an int. PHP's `TypeError` used to reach the caller.
 - `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text with a
-  NUL byte (`\u0000` in JSON) unchanged. PHP's `ValueError` used to reach the caller
+  NUL byte unchanged. PHP's `ValueError` used to reach the caller
   and end the request.
 - A NUL byte in a `timezone` parameter throws `InvalidRuleException` (TRF_3405), as any
   other unknown time zone does.
@@ -36,11 +38,19 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
+- **`kariricode/exception` ^3.0 is required.** 2.x is no longer accepted, because its support ends.
+  Exception 3.0 changes no class, family, code or message of the exceptions of this package. Only code that
+  uses `InvalidCodeBlockException`, `InvalidErrorCodeTableException` or `InvalidFailureException` of
+  `kariricode/exception` may have to change: 3.0 replaces the last two by six classes, and every one is
+  built by a named constructor. See its
+  [upgrade guide](https://github.com/KaririCode-PHP/exception/blob/main/UPGRADE.md#upgrading-from-2x-to-30).
 - The tests that check a refusal form the group `fail-closed`, which
   `composer security` now runs.
-- Allow kariricode/exception 3.x alongside the supported 2.x versions.
 - The development tools measure cognitive complexity with DevKit's own rule, in place of
   an abandoned extension. Applications are not affected.
+- The package declares KaririCode Specification 4.11.0 (`extra.kariricode.spec`), and its quality
+  record is [QD-V4110-COMPLIANCE](docs/quality/QD-V4110-COMPLIANCE.md). CI runs the gates with
+  KaririCode DevKit 1.15.0, pinned by version and SHA-256.
 
 ### Documentation
 
