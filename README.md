@@ -375,6 +375,10 @@ declared one.
   `settings.theme` is not applied when another rule of the same map decodes
   `settings`: decode first, then transform the result in a second call or
   pipeline stage ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
+- Do not give rules to a field and to a field inside it in one map: the later
+  rule discards the result of the earlier one. With `mask` on `card.number` and
+  then `json_encode` on `card`, the text holds the full number. Use two calls
+  ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
 - `flatten` repeats the whole path in the key of each value: a long key above
   many values gives a result far larger than the input (36 KB of JSON can need
   more than 128 MB). Bound the size of a request before you flatten it
@@ -458,15 +462,15 @@ kcode init         # the toolchain pinned in devkit.php, into .kcode/
 composer check     # every gate: style, static analysis, complexity, tests, mutation
 composer test      # the test suites
 composer mutation  # mutation testing
-composer security  # Composer audit and the secret scan
+composer security  # Composer audit, the secret scan and the fail-closed tests
 composer perf-cachegrind  # the instructions of a transformation, where Valgrind is installed (ADR-010)
 composer sbom      # CycloneDX SBOM
 ```
 
 ## Documentation
 
-- [SPEC-001: KaririCode\Transformer 3.1 — The Engine](docs/spec/SPEC-001-transformation-engine.md)
-- [SPEC-002: KaririCode\Transformer 3.1 — Rule Reference](docs/spec/SPEC-002-rule-reference.md)
+- [SPEC-001: KaririCode\Transformer 4.x — The Engine](docs/spec/SPEC-001-transformation-engine.md)
+- [SPEC-002: KaririCode\Transformer 4.x — Rule Reference](docs/spec/SPEC-002-rule-reference.md)
 - [Architecture decision records](docs/adr) (10)
 - [QD-V480-COMPLIANCE: kariricode/transformer](docs/quality/QD-V480-COMPLIANCE.md)
 - [QD-V460-COMPLIANCE: kariricode/transformer](docs/quality/QD-V460-COMPLIANCE.md)

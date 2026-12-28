@@ -20,24 +20,6 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - A NUL byte in a `timezone` parameter throws `InvalidRuleException` (TRF_3405), as any
   other unknown time zone does.
 
-### Changed
-
-- The tests that check a refusal form the group `fail-closed`, which
-  `composer security` now runs.
-- Allow kariricode/exception 3.x alongside the supported 2.x versions.
-
-- Adopt the signed and admitted DevKit 1.14.2 and first-party E-099
-  cognitive complexity checks, preserving existing analysis scope and limits.
-- Verify DevKit tag and artifact provenance in CI. Remove the abandoned
-  cognitive complexity engineering dependency.
-
-### Documentation
-
-- The README now opens with what the library is for, its use cases and its
-  feature families (Specification 4.11.0 §17.2, E-101). *Limits* also covers
-  rule maps over decoded fields, lists of records, masked values in the result
-  and the English-only rules.
-
 ### Fixed
 
 - Composer requires `ext-mbstring`: the string rules call it, so an installation without
@@ -50,6 +32,22 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   instead of writing "inf%".
 - `ordinal` and `number_to_words` leave text unchanged when a float would drop some of its
   digits, such as "9007199254740993.0".
+
+### Changed
+
+- The tests that check a refusal form the group `fail-closed`, which
+  `composer security` now runs.
+- Allow kariricode/exception 3.x alongside the supported 2.x versions.
+- The development tools measure cognitive complexity with DevKit's own rule, in place of
+  an abandoned extension. Applications are not affected.
+
+### Documentation
+
+- The README now opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101). *Limits* also covers
+  rule maps over decoded fields, rules on a field and on a field inside it, the
+  size of flattened data, lists of records, masked values in the result and the
+  English-only rules.
 
 ## [4.2.1] - 2026-12-20
 

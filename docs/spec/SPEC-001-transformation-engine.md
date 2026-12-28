@@ -85,6 +85,12 @@ field from one set to null; `fieldValue()` reads null for both.
 it creates the intermediate arrays a missing path needs, and the engine
 calls it only for fields the data has.
 
+The paths of one map must not overlap. When it names a field and a field
+inside it, both read the input as given and the one written later replaces
+the other's result, which `transformations` still lists: `mask` on
+`card.number` and then `json_encode` on `card` give the text of the
+unmasked card. Convert the two in separate calls.
+
 ## 5. Rule Maps, Definitions and Exceptions
 
 `transform(array $data, array $fieldRules): TransformationResult`. Each key
@@ -139,7 +145,7 @@ Invariants:
 | INV-003 | Modifications keep the order of fields and rules. |
 | INV-004 | A field the data lacks is neither transformed nor created. |
 | INV-005 | Field paths are dotted; a literal key wins; the value is written where it was read. |
-| INV-006 | Rules see the data as given, whatever the order of fields in the map. |
+| INV-006 | Rules see the data as given, whatever the order of fields in the map; the order changes the result only when paths overlap (§4). |
 | INV-007 | `original` is the input; results are immutable. |
 | INV-008 | `isFieldTransformed()` and `wasTransformed()` compare values, so a change of type counts. |
 
