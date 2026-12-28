@@ -139,6 +139,9 @@ final class DataRulesTest extends RuleTestCase
         yield 'unflatten: a value where a branch is needed' => [['a' => 1, 'a.b' => 2], new UnflattenRule(), ['a' => 1, 'a.b' => 2]];
         yield 'unflatten: a branch where a value goes' => [['a.b' => 1, 'a' => 2], new UnflattenRule(), ['a.b' => 1, 'a' => 2]];
         yield 'unflatten: one place twice' => [['a.b' => 1, 'a' => ['b' => 2]], new UnflattenRule(), ['a.b' => 1, 'a' => ['b' => 2]]];
+        yield 'unflatten: a null where a branch is needed' => [['a' => null, 'a.b' => 1], new UnflattenRule(), ['a' => null, 'a.b' => 1]];
+        yield 'unflatten: a branch where a null goes' => [['a.b' => 1, 'a' => null], new UnflattenRule(), ['a.b' => 1, 'a' => null]];
+        yield 'unflatten: a null value' => [['a' => ['b' => null]], new UnflattenRule(), ['a.b' => null]];
         yield 'unflatten: not an array' => ['a', new UnflattenRule(), 'a'];
         yield 'pluck: dotted field' => [['a@x', null, null], new PluckRule(), [['contact' => ['email' => 'a@x']], ['x' => 1], 'no'], ['field' => 'contact.email']];
         yield 'pluck: keys renumbered' => [[1, 2], new PluckRule(), ['k' => ['id' => 1], 'j' => ['id' => 2]], ['field' => 'id']];
@@ -257,5 +260,38 @@ final class DataRulesTest extends RuleTestCase
         foreach (['YR==', 'YWJ', '!!!', "YWJj\0"] as $base64) {
             self::assertTransforms($base64, new Base64DecodeRule(), $base64);
         }
+    }
+    #[Test]
+    #[Group('fail-closed')]
+    public function aKeyOfTooManySegmentsIsLeftAsItIs(): void
+    {
+        foreach ([513, 4001, 50_001] as $segments) {
+            $hostile = ['x.y' => 1, implode('.', array_fill(0, $segments, 'a')) => 1];
+
+            self::assertSame($hostile, (new UnflattenRule())->transform($hostile, self::context()));
+        }
+
+        $longest = [implode('.', array_fill(0, 512, 'a')) => 1];
+        $tree = (new UnflattenRule())->transform($longest, self::context());
+
+        self::assertNotSame($longest, $tree);
+        self::assertSame($longest, (new FlattenRule())->transform($tree, self::context()));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function manyKeysTakeTimeInProportion(): void
+    {
+        $flat = [];
+
+        for ($index = 0; $index < 40_000; ++$index) {
+            $flat['k' . $index] = $index;
+        }
+
+        $startedAt = hrtime(true);
+
+        self::assertSame($flat, (new FlattenRule())->transform($flat, self::context()));
+        self::assertSame($flat, (new UnflattenRule())->transform($flat, self::context()));
+        self::assertLessThan(3_000_000_000, hrtime(true) - $startedAt, 'The work grows faster than the number of keys.');
     }
 }

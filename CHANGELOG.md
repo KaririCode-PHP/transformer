@@ -8,6 +8,12 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Security
 
+- `unflatten` leaves the array unchanged when a key has more than 512 parts. A key of a
+  few thousand separators (8 KB) used to exhaust the memory and end the process.
+- `flatten`, `unflatten` and `reverse` take time in proportion to the input. 40,000 keys,
+  or a long run of flag emoji, used to take many seconds.
+- `relative_date` leaves a timestamp unchanged when its distance from `now` does not fit
+  an int. PHP's `TypeError` used to reach the caller.
 - `date_to_timestamp`, `date_to_iso8601`, `age` and `relative_date` leave text with a
   NUL byte (`\u0000` in JSON) unchanged. PHP's `ValueError` used to reach the caller
   and end the request.
@@ -36,6 +42,8 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 - Composer requires `ext-mbstring`: the string rules call it, so an installation without
   it failed at run time.
+- `unflatten` leaves the array unchanged when one key holds null and another needs its
+  place. The null used to be lost.
 
 ## [4.2.1] - 2026-12-20
 

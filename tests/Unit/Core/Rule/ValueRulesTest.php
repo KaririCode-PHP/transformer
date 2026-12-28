@@ -221,4 +221,12 @@ final class ValueRulesTest extends RuleTestCase
             self::assertTransforms($hostile, new RelativeDateRule(), $hostile, ['from' => 'Y-m-d', ...$now]);
         }
     }
+    #[Test]
+    #[Group('fail-closed')]
+    public function numbersAtTheLimitsAreLeftAsTheyAre(): void
+    {
+        $now = ['from' => 'U', 'now' => new DateTimeImmutable('2026-11-28 12:00:00', new DateTimeZone('UTC'))];
+
+        self::assertTransforms('-9223372036854775807', new RelativeDateRule(), '-9223372036854775807', $now);
+    }
 }

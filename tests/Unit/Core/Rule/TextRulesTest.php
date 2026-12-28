@@ -84,6 +84,8 @@ final class TextRulesTest extends RuleTestCase
         yield 'mask: empty' => ['', new MaskRule(), ''];
         yield 'mask: not a string' => [1234, new MaskRule(), 1234];
         yield 'reverse: graphemes' => ["e\u{301} 👩\u{200D}💻 oãça", new ReverseRule(), "ação 👩\u{200D}💻 e\u{301}"];
+        yield 'reverse: flags' => ['c🇵🇹🇧🇷 🇺🇸 🇦', new ReverseRule(), '🇦 🇺🇸 🇧🇷🇵🇹c'];
+        yield 'reverse: a run of odd length' => ['🇺🇵🇹🇧🇷', new ReverseRule(), '🇧🇷🇵🇹🇺'];
         yield 'reverse: invalid UTF-8' => ['b?a', new ReverseRule(), "a\xffb"];
         yield 'reverse: not a string' => [true, new ReverseRule(), true];
         yield 'repeat: twice by default' => ['abab', new RepeatRule(), 'ab'];
@@ -186,5 +188,15 @@ final class TextRulesTest extends RuleTestCase
         self::assertTransforms('***', new MaskRule(), 'abc');
         self::assertTransforms('******', new MaskRule(), 'abcdef');
         self::assertTransforms('**', new MaskRule(), 'çã', ['keep_start' => 2, 'keep_end' => 1]);
+    }
+    #[Test]
+    #[Group('fail-closed')]
+    public function aLongRunOfFlagsTakesTimeInProportion(): void
+    {
+        $flags = str_repeat('🇧🇷', 25_000);
+        $startedAt = hrtime(true);
+
+        self::assertSame($flags, (new ReverseRule())->transform($flags, self::context()));
+        self::assertLessThan(3_000_000_000, hrtime(true) - $startedAt, 'The work grows faster than the text.');
     }
 }

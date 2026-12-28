@@ -19,7 +19,8 @@ use KaririCode\Transformer\Core\DateValue;
  * (the current time unless a DateTimeInterface is given): "just now"
  * under a minute, then "3 minutes ago", "1 hour ago", "2 days from
  * now", counting a month as 30 days and a year as 365. Strings that
- * are not a real date are returned unchanged.
+ * are not a real date, or are so far from 'now' that the distance in
+ * seconds is not an int, are returned unchanged.
  *
  * Preconditions: 'from' uses DateTimeImmutable::createFromFormat() letters; 'timezone' is an identifier DateTimeZone accepts; 'now', when given, is a DateTimeInterface.
  *
@@ -45,11 +46,14 @@ final readonly class RelativeDateRule implements TransformationRule, DeclaresPar
         $now = DateValue::now($context, $zone);
         $date = is_string($value) ? DateValue::parse(value: $value, format: $from, zone: $zone) : null;
 
-        if ($date === null) {
+        // PHP gives a float for a difference outside the int range.
+        $seconds = $date === null ? null : abs($now->getTimestamp() - $date->getTimestamp());
+
+        if ($date === null || !is_int($seconds)) {
             return $value;
         }
 
-        return self::phrase(abs($now->getTimestamp() - $date->getTimestamp()), $date->diff($now)->invert === 1 ? 'from now' : 'ago');
+        return self::phrase($seconds, $date->diff($now)->invert === 1 ? 'from now' : 'ago');
     }
 
     #[\Override]

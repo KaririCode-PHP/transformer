@@ -19,7 +19,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  * ['a' => ['b' => 1, 'c' => 2]]. When a key names a value that another
  * key needs as an array (['a' => 1, 'a.b' => 2]), or two keys name the
  * same place, the array is returned unchanged instead of overwriting
- * one with the other.
+ * one with the other. It is unchanged too when a key has more than 512
+ * parts, the default depth of JSON, because each part costs an array.
  *
  * Preconditions: 'separator' is a non-empty string.
  *
@@ -37,6 +38,8 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  */
 final readonly class UnflattenRule implements TransformationRule, DeclaresParameters
 {
+    private const int MAX_SEGMENTS = 512;
+
     #[\Override]
     public function transform(mixed $value, TransformationContext $context): mixed
     {
@@ -54,9 +57,9 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
 
         /** @var mixed $item Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
         foreach ($value as $key => $item) {
-            $tree = self::put(tree: $tree, segments: explode($separator, (string) $key), item: $item);
+            $segments = explode(separator: $separator, string: (string) $key, limit: self::MAX_SEGMENTS + 1);
 
-            if ($tree === null) {
+            if (count($segments) > self::MAX_SEGMENTS || !self::put(tree: $tree, segments: $segments, item: $item)) {
                 return $value;
             }
         }
@@ -71,25 +74,38 @@ final readonly class UnflattenRule implements TransformationRule, DeclaresParame
     }
 
     /**
+     * Writes into the tree in place: a copy for each key would make the
+     * work grow with the square of the number of keys.
+     *
      * @param array<array-key, mixed> $tree
      * @param non-empty-list<string>  $segments
      *
-     * @return array<array-key, mixed>|null null when the place is taken
+     * @return bool false when the place is taken
      */
-    private static function put(array $tree, array $segments, mixed $item): ?array
+    private static function put(array &$tree, array $segments, mixed $item): bool
     {
-        $segment = $segments[0];
-        $rest = array_slice($segments, 1);
+        $last = array_pop($segments);
+        $branch = &$tree;
 
-        if ($rest === []) {
-            return array_key_exists($segment, $tree) ? null : $tree + [$segment => $item];
+        foreach ($segments as $segment) {
+            if (!array_key_exists($segment, $branch)) {
+                $branch[$segment] = [];
+            }
+
+            if (!is_array($branch[$segment])) {
+                return false;
+            }
+
+            $branch = &$branch[$segment];
         }
 
-        /** @var mixed $branch Psalm reports MixedAssignment for any mixed value, even one narrowed next (E-077) */
-        $branch = $tree[$segment] ?? [];
-        $branch = is_array($branch) ? self::put(tree: $branch, segments: $rest, item: $item) : null;
+        if (array_key_exists($last, $branch)) {
+            return false;
+        }
 
-        return $branch === null ? null : array_replace($tree, [$segment => $branch]);
+        $branch += [$last => $item];
+
+        return true;
     }
 
     #[\Override]

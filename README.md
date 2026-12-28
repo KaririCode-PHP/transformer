@@ -375,6 +375,12 @@ declared one.
   `settings.theme` is not applied when another rule of the same map decodes
   `settings`: decode first, then transform the result in a second call or
   pipeline stage ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
+- `flatten` repeats the whole path in the key of each value: a long key above
+  many values gives a result far larger than the input (36 KB of JSON can need
+  more than 128 MB). Bound the size of a request before you flatten it
+  ([threat model](SECURITY.md#threat-model)).
+- `unflatten` leaves the array unchanged when a key has more than 512 parts
+  ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
 - Paths have no wildcard: to convert a field of every record in a list, call
   the engine per record ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
 - What a rule cannot convert without loss comes out as it went in, never as a

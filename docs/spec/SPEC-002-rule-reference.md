@@ -61,7 +61,7 @@ current time) fixes the clock.
 | date_to_timestamp | date.to_timestamp | `format` (default `Y-m-d`), `timezone` | Unix timestamp (int) |
 | date_to_iso8601 | date.to_iso8601 | `from` (default `d/m/Y`), `timezone` | DATE_ATOM with the offset (`2026-11-28T00:00:00-03:00`); a date that names its offset keeps it |
 | age | date.age | `from` (default `Y-m-d`), `timezone`, `now` | whole years to `now`; dates after `now` unchanged |
-| relative_date | date.relative | `from` (default `Y-m-d H:i:s`), `timezone`, `now` | "just now" under a minute, else "N minute(s)/hour(s)/day(s)/month(s)/year(s) ago" or "… from now", with a month of 30 days and a year of 365 |
+| relative_date | date.relative | `from` (default `Y-m-d H:i:s`), `timezone`, `now` | "just now" under a minute, else "N minute(s)/hour(s)/day(s)/month(s)/year(s) ago" or "… from now", with a month of 30 days and a year of 365; unchanged when the distance in seconds is not an int |
 
 ## 5. Numeric
 
@@ -81,8 +81,8 @@ not numbers. `ordinal` and `number_to_words` take integral numbers only
 
 | Alias | Name | Parameters | Result for arrays |
 |---|---|---|---|
-| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path; empty arrays are leaves; unchanged when two paths collide |
-| unflatten | structure.unflatten | `separator` (non-empty, default `.`) | keys split into nested arrays (integer keys kept, merged into array values); unchanged when two keys need the same place |
+| flatten | structure.flatten | `separator` (non-empty string, default `.`) | leaves keyed by the joined path, repeated whole in each key; empty arrays are leaves; unchanged when two paths collide |
+| unflatten | structure.unflatten | `separator` (non-empty, default `.`) | keys split into nested arrays (integer keys kept, merged into array values); unchanged when two keys need the same place or a key has more than 512 segments |
 | pluck | structure.pluck | `field` (string, required; a dotted path, literal keys first) | the list of each record's field, null where it is missing |
 | group_by | structure.group_by | `field` (string, required; a dotted path) | records grouped under their field's value, in order; unchanged when a record is not an array or its field is missing or not an int or a string |
 | rename_keys | structure.rename_keys | `map` (non-empty array of old key => new key, names int or string) | top-level keys renamed in place, order kept; unchanged when a new name meets an existing key |
