@@ -10,17 +10,19 @@
 
 Transforms data with 32 rules, Brazilian documents included, per field or through attributes, recording every change.
 
-Rule-based data transformation for PHP 8.4: 32 built-in rules — case
-conversion, masking, CSV per RFC 4180, JSON, Base64 and hashes, dates,
-numbers in words, array restructuring and Brazilian documents, the
-alphanumeric CNPJ included — applied to arrays by a rule map or to
-readonly DTOs by `#[Transform]` attributes. Rules run in order, every
-change is recorded, nested fields stay nested, and a value a rule
-cannot convert without loss comes back as it went in; a rule written
-down wrongly is the application's mistake and throws a coded exception.
+Data rarely arrives in the form the next step needs: a CSV upload is one
+string, a CNPJ comes with punctuation, a date is written as `d/m/Y`, a
+webhook carries JSON inside a field. This library converts such values with
+declared rules instead of code scattered over controllers and importers.
+
+Use it to turn CSV and JSON payloads into arrays, bring Brazilian documents
+to one form, reshape nested settings, or prepare amounts, dates and masked
+card numbers for display. It works on plain arrays, and on DTOs through
+attributes. It needs no framework and no running service.
 
 ## Contents
 
+- [Overview](#overview)
 - [Features](#features)
 - [Requirements](#requirements)
 - [Installation](#installation)
@@ -41,36 +43,75 @@ down wrongly is the application's mistake and throws a coded exception.
 - [Changelog](#changelog)
 - [License](#license)
 
+## Overview
+
+You list the rules of each field; the engine applies them in order to a copy
+of the data and returns the copy with a record of every change. Nested fields
+stay nested. A value that a rule cannot convert without loss comes back as it
+went in, while a rule written down wrongly throws a coded exception, because
+that is a mistake of the application and not of the input.
+
+| You want to | Use | See |
+|---|---|---|
+| read a CSV upload or a JSON field into arrays | `csv_to_array`, `json_decode` | [Usage](#usage) |
+| store CPF, CNPJ and CEP without punctuation, or show a phone number | the Brazilian rules | [The rules](#the-rules) |
+| turn labels into column names or identifiers | the case rules | [The rules](#the-rules) |
+| convert the array of an API into the shape your code expects | `rename_keys`, `flatten`, `group_by`, `pluck` | [The rules](#the-rules) |
+| show amounts, ages, relative dates and masked values | the numeric and date rules, `mask` | [SPEC-002](docs/spec/SPEC-002-rule-reference.md) |
+| convert a readonly DTO after it was filled | `#[Transform]` | [Attributes](#attributes) |
+| log or audit what a conversion changed | the record of changes | [Results](#results) |
+
+Transforming is one step of handling input. The neighbouring packages do the
+others: kariricode/sanitizer cleans values, kariricode/validator decides
+whether they are acceptable, kariricode/normalizer turns dates, enums and
+objects into plain data and back, and kariricode/mapper copies fields between
+objects. Reading files and requests, limiting their size and escaping output
+stay the application's work.
+
 ## Features
 
-- **32 rules** in seven groups: string, data, encoding, date, numeric,
-  structure, Brazilian (SPEC-002).
-- **Case conversion by words** — one Unicode-aware splitter for
-  camel, Pascal, snake and kebab case, so "helloWorld", "HTTPServer"
-  and "São Paulo" convert as people read them (ADR-005).
-- **Lossless** — RFC 4180 CSV with quoted line breaks, big JSON
-  integers kept as strings, no record dropped or cut, strict dates in an
-  explicit time zone; what cannot be converted whole comes back
-  unchanged (ADR-008).
-- **Chained rules, recorded changes** — each rule receives the previous
-  one's output; every change is a `FieldTransformation` (field, rule,
-  before, after) in an immutable result (ADR-002).
-- **Rule maps** — an alias (`'snake_case'`), a rule instance, or
-  `[alias or rule, parameters]`; fields by dotted path, written back
-  where they were read; absent fields are not created.
-- **Attributes** — `#[Transform]` on a DTO, read through the
-  kariricode/contract `PropertyInspector` and written into a **copy**
-  through the `PropertyChangeApplier`, so readonly DTOs work;
-  kariricode/property-inspector 3 implements both (ADR-003).
-- **Strict parameters** — a negative count, an unknown hash algorithm,
-  a CSV separator of two characters, a misspelled parameter name throw
-  `InvalidRuleException` with a TRF code, whatever the input (ADR-004,
-  ADR-009).
-- **Integrations** — a kariricode/contract `Processor` and
-  `Transformer` for pipelines, a `ServiceProvider` for containers, an
-  observer that receives start and completion events (ADR-006).
-- **No dependencies** beyond kariricode/contract and
-  kariricode/exception (`^2.0.3 || ^3.0`).
+**Built-in rules**: 32, applied by alias. [SPEC-002](docs/spec/SPEC-002-rule-reference.md) has the parameters and output of each.
+
+| Family | What it does | Worth knowing |
+|---|---|---|
+| Text | camel, Pascal, snake and kebab case; masking, reversing, repeating | words are split Unicode-aware, so "HTTPServer" and "São Paulo" convert as people read them ([ADR-005](docs/adr/ADR-005-case-conversion-by-words.md)) |
+| Data formats | JSON both ways, CSV to records, arrays to key-value maps or joined text | CSV follows RFC 4180, quoted line breaks included; big JSON integers keep their digits as strings |
+| Encoding | Base64 both ways; a digest with any algorithm of `hash_algos()` | digests are for checksums, not passwords |
+| Dates | to a timestamp or ISO 8601; age; relative date | strict formats, an explicit time zone, a clock you can fix |
+| Numbers | currency, percentage, ordinals, numbers in words | separators, prefix and suffix are parameters; ordinals and words are English |
+| Structure | flatten, unflatten, pluck, group, rename keys | keys that would collide leave the array unchanged |
+| Brazilian documents | CPF, CNPJ and CEP without punctuation; phone format | the alphanumeric CNPJ is accepted; check digits are not verified |
+
+**Applying rules**
+
+- **Rule maps** for arrays: rules chained per field, with parameters, on
+  dotted paths into nested data. A field the input lacks is not created
+  ([Rule maps](#rule-maps)).
+- **Attributes** for objects: `#[Transform]` on the properties of a DTO; the
+  changed values go into a copy, so readonly classes work. This part needs
+  kariricode/property-inspector or your own implementation of two ports
+  ([Attributes](#attributes)).
+- **Your own rules**: register a rule under an alias, or put an instance in
+  the map. The readers that the built-in rules use for words, CSV, dates,
+  numbers, paths and parameters are public, so yours can use them
+  ([Rule maps](#rule-maps)).
+- **Mistakes in a map are found early**: an unknown alias or a misspelled
+  parameter name throws before the field is read, even when the input lacks it
+  ([ADR-009](docs/adr/ADR-009-declared-parameter-names.md)).
+
+**Observing**
+
+- **Record of changes**: field, rule, value before and value after, in an
+  immutable result; it can be turned off for bulk work ([Results](#results)).
+- **Events**: an optional observer receives the start and the end of each
+  transformation, with its duration ([Integrations](#integrations)).
+
+**Integrations** ([details](#integrations))
+
+- **Pipelines**: a processor for kariricode/processor-pipeline, or for any
+  consumer of the kariricode/contract `Processor` or `Transformer` port.
+- **Containers**: a service provider for kariricode/contract containers, which
+  kariricode/framework boots without configuration.
 
 ## Requirements
 
@@ -90,9 +131,9 @@ composer require kariricode/property-inspector   # only for #[Transform] on obje
 
 declare(strict_types=1);
 
-use KaririCode\Transformer\Core\TransformerEngine;
-
 require 'vendor/autoload.php';
+
+use KaririCode\Transformer\Core\TransformerEngine;
 
 $engine = new TransformerEngine();
 
@@ -116,8 +157,14 @@ $result = $engine->transform(
     ],
 );
 
+assert($result->get('column') === 'first_name');
+assert($result->get('import') === [['name' => 'Ana', 'note' => 'a, b']]);
+assert(count($result->transformedFields()) === 6);
+
 echo json_encode($result->transformed, JSON_PRETTY_PRINT | JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), PHP_EOL;
 ```
+
+It prints:
 
 ```json
 {
@@ -154,9 +201,10 @@ A rule map lists, per field, the rule definitions to apply in order:
 | rule with parameters | `[new MaskRule(), ['keep_start' => 0, 'keep_end' => 4]]` |
 
 Field names are dotted paths into nested arrays; a key that contains
-dots itself is matched first. Every definition is checked before the
-data is read, so a misspelled alias or parameter name throws even for a
-field this input lacks:
+dots itself is matched first. The definitions of a field are checked before
+its value is read, so a misspelled alias or parameter name throws even for a
+field this input lacks. The value of a parameter, such as a negative count,
+is checked when the rule runs, whatever the type of the field's value:
 
 ```php
 // illustrative — shows the exception a misspelled parameter throws
@@ -226,6 +274,9 @@ parameters and output. Points worth knowing:
 
 ## Attributes
 
+Rules can sit on the DTO itself. `$engine` is the engine of the example
+above, `$input` a filled `CustomerInput`:
+
 ```php
 // illustrative — needs kariricode/property-inspector, the suggested implementation of the Inspection ports
 use KaririCode\PropertyInspector\Core\ReflectionChangeApplier;
@@ -286,7 +337,7 @@ Without tracking, values are transformed the same and no
 // illustrative — needs kariricode/processor-pipeline and the other processors of the pipeline
 use KaririCode\ProcessorPipeline\Core\Pipeline\Pipeline;
 
-// kariricode/processor-pipeline 2, or anything that takes a contract Processor
+// kariricode/processor-pipeline, or anything that takes a contract Processor
 $pipeline = new Pipeline([
     new TransformationProcessor($engine, ['payload' => ['json_decode']]),
     new TransformationProcessor($engine, ['payload' => ['flatten']]),
@@ -318,14 +369,32 @@ declared one.
 
 ## Limits
 
-- Case conversion splits words by letter case: mixed acronyms with lower-case letters are not split as a human would ("IPv6Address" becomes I, Pv6, Address) ([ADR-005](docs/adr/ADR-005-case-conversion-by-words.md)).
-- Rule definitions are resolved on every call; there is no compiled plan ([ADR-001](docs/adr/ADR-001-rules-registry-and-definitions.md)).
-- What a rule cannot convert without loss comes out as it went in, never as a guess; the record of changes shows which values changed ([ADR-008](docs/adr/ADR-008-lossless-conversions.md)).
-- Attributes need an implementation of the Inspection ports, such as kariricode/property-inspector ([ADR-003](docs/adr/ADR-003-attributes-through-the-inspection-ports.md)).
+- A rule map reads each field of the input as it came. A rule on
+  `settings.theme` is not applied when another rule of the same map decodes
+  `settings`: decode first, then transform the result in a second call or
+  pipeline stage ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
+- Paths have no wildcard: to convert a field of every record in a list, call
+  the engine per record ([SPEC-001](docs/spec/SPEC-001-transformation-engine.md)).
+- What a rule cannot convert without loss comes out as it went in, never as a
+  guess. Check the type you get back, or validate; the record of changes shows
+  which values changed ([ADR-008](docs/adr/ADR-008-lossless-conversions.md)).
+- Masking is for display. The result, its record of changes and the completion
+  event still hold the original value: redact them before logging
+  ([threat model](SECURITY.md#threat-model)).
+- `number_to_words`, `ordinal` and `relative_date` write English only
+  ([SPEC-002](docs/spec/SPEC-002-rule-reference.md)).
+- Case conversion splits words by letter case: mixed acronyms with lower-case
+  letters are not split as a human would ("IPv6Address" becomes I, Pv6,
+  Address) ([ADR-005](docs/adr/ADR-005-case-conversion-by-words.md)).
+- Rule definitions are resolved on every call; there is no compiled plan
+  ([ADR-001](docs/adr/ADR-001-rules-registry-and-definitions.md)).
+- Attributes need an implementation of the Inspection ports, such as
+  kariricode/property-inspector
+  ([ADR-003](docs/adr/ADR-003-attributes-through-the-inspection-ports.md)).
 
 ## Errors
 
-Input never makes a rule throw. Exceptions are for mistakes in the
+Input never makes a built-in rule throw. Exceptions are for mistakes in the
 rules and for the processor's input type; every exception implements
 `TransformerException` and carries a code from TRF 3400–3499:
 
@@ -342,7 +411,7 @@ reads instead of the message: `$field`, `$parameter`, `$minimum`,
 
 ## Conformance
 
-This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). The quality record of the prior released revision is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md); the records of earlier versions stay in [docs/quality](docs/quality).
+This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS 5.0 level 2 (`composer.json`, `extra.kariricode`). Its quality record is [QD-V480-COMPLIANCE](docs/quality/QD-V480-COMPLIANCE.md).
 
 | Standard | Declared in `composer.json` |
 |---|---|
@@ -351,23 +420,19 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | [OWASP ASVS](SECURITY.md#asvs-50) | 5.0, level 2 |
 | Error codes | TRF 3400–3499 |
 
-The current engineering target is Specification 4.10.3 with admitted DevKit 1.14.2; the declared 4.8.1 conformance is unchanged and the new target does not establish admission.
-
 ### Quality gates
-
-Historical release evidence, not a verdict for the current development candidate.
 
 | Gate | Result |
 |---|---|
-| Tests | unit, integration and conformance suites; 100 % of lines covered |
+| Tests | unit, integration and conformance suites |
 | Static analysis | PHPStan level max (strict and PHPUnit rules), Psalm error level 1 |
 | Mutation testing | MSI recorded in [QD-V480](docs/quality/QD-V480-COMPLIANCE.md) |
 | Instruction counts | the transformation lane within 1% of its baseline (§13.4) |
 | Complexity | cyclomatic ≤ 10, nesting ≤ 3, parameters ≤ 4, cognitive ≤ 15 |
 
 The gates run through KaririCode Devkit (`kcode`); see
-[CONTRIBUTING.md](CONTRIBUTING.md). Design decisions are in
-[docs/adr](docs/adr), the specification in [docs/spec](docs/spec).
+[CONTRIBUTING.md](CONTRIBUTING.md). The records of earlier versions stay in
+[docs/quality](docs/quality).
 
 ## Compatibility
 
@@ -375,9 +440,9 @@ The 31 public types tagged `@api` are covered: within 4.x, a release does not re
 
 ## Development
 
-The tools come from
-[KaririCode Devkit 1.14.2](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.2) (`kcode`); nothing
-is in `require-dev`.
+The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
+(`kcode`); nothing is in `require-dev`. Install once the release that
+[ci.yml](.github/workflows/ci.yml) pins by version and SHA-256, then run:
 
 ```bash
 composer install   # the runtime dependencies

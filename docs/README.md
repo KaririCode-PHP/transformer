@@ -2,7 +2,7 @@
 
 ## Architecture
 
-```
+```text
 array data + rule map ────────────────► TransformerEngine::transform(data, fieldRules)
                                            │  TransformationStartedEvent ─► observer
 object + #[Transform] ─► AttributeTransformer  every definition resolved: RuleRegistry ─► TransformationRule

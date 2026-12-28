@@ -15,6 +15,13 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 - Verify DevKit tag and artifact provenance in CI. Remove the abandoned
   cognitive complexity engineering dependency.
 
+### Documentation
+
+- The README now opens with what the library is for, its use cases and its
+  feature families (Specification 4.11.0 §17.2, E-101). *Limits* also covers
+  rule maps over decoded fields, lists of records, masked values in the result
+  and the English-only rules.
+
 ## [4.2.1] - 2026-12-20
 
 ### Documentation
