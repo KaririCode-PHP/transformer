@@ -23,6 +23,7 @@ use KaririCode\Transformer\Core\Rule\Structure\UnflattenRule;
 use KaririCode\Transformer\Tests\Support\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use stdClass;
 
@@ -231,6 +232,7 @@ final class DataRulesTest extends RuleTestCase
      */
     #[Test]
     #[DataProvider('misconfigurations')]
+    #[Group('fail-closed')]
     public function misconfiguredRulesThrow(TransformerCode $code, TransformationRule $rule, array $parameters, string $ending): void
     {
         self::assertRefused($code, $rule, $parameters);
@@ -238,5 +240,22 @@ final class DataRulesTest extends RuleTestCase
         $this->expectException(InvalidRuleException::class);
         $this->expectExceptionMessageMatches('/' . preg_quote($ending, '/') . '\z/');
         $rule->transform(12, self::context($parameters));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function textThatDoesNotDecodeWholeIsLeftAsItIs(): void
+    {
+        foreach (["a,b\n1,2,3", "a,b\n1", "a,a\n1,2", "a,b\n1,\"2", '"a"b,c'] as $csv) {
+            self::assertTransforms($csv, new CsvToArrayRule(), $csv);
+        }
+
+        foreach (['{"a":', '{"a":1}}', "\"\xff\"", str_repeat('[', 513) . str_repeat(']', 513)] as $json) {
+            self::assertTransforms($json, new JsonDecodeRule(), $json);
+        }
+
+        foreach (['YR==', 'YWJ', '!!!', "YWJj\0"] as $base64) {
+            self::assertTransforms($base64, new Base64DecodeRule(), $base64);
+        }
     }
 }

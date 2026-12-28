@@ -8,6 +8,7 @@ use KaririCode\Transformer\Core\CsvReader;
 use KaririCode\Transformer\Core\Words;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -107,6 +108,7 @@ final class WordsAndCsvTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function textThatIsNotCsvGivesNull(): void
     {
         self::assertNull(CsvReader::records(csv: 'a,"b', separator: ',', enclosure: '"'));

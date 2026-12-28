@@ -21,6 +21,7 @@ use KaririCode\Transformer\Core\Rule\String\PascalCaseRule;
 use KaririCode\Transformer\Core\Rule\String\SnakeCaseRule;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 use PHPUnit\Framework\TestCase;
 
@@ -92,6 +93,7 @@ final class TransformerEngineTest extends TestCase
 
     #[Test]
     #[DataProvider('invalidDefinitions')]
+    #[Group('fail-closed')]
     public function malformedDefinitionsAreRefused(mixed $rules, string $reason): void
     {
         try {
@@ -104,6 +106,7 @@ final class TransformerEngineTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function definitionsAreCheckedEvenForFieldsTheDataLacks(): void
     {
         $engine = new TransformerEngine();
@@ -176,6 +179,7 @@ final class TransformerEngineTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aMisconfiguredRuleNamesTheField(): void
     {
         $this->expectExceptionObject(InvalidRuleException::missingParameter(field: 'items', parameter: 'field'));
@@ -184,6 +188,7 @@ final class TransformerEngineTest extends TestCase
     }
 
     #[Test]
+    #[Group('fail-closed')]
     public function aParameterTheRuleDoesNotReadIsRefusedBeforeTheDataIsRead(): void
     {
         $engine = new TransformerEngine();
@@ -333,5 +338,18 @@ final class TransformerEngineTest extends TestCase
         self::assertSame('date.to_iso8601', $registry->resolve('date_to_iso8601')->name());
         self::assertSame('date.relative', $registry->resolve('relative_date')->name());
         self::assertCount(count($aliases), array_unique(array_map(static fn(string $alias): string => $registry->resolve($alias)->name(), $aliases)));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aRefusalNeverRepeatsTheValue(): void
+    {
+        try {
+            (new TransformerEngine())->transform(['password' => 's3cr3t'], ['password' => [['mask', ['char' => '**']]]]);
+            self::fail('The misconfiguration was accepted.');
+        } catch (InvalidRuleException $exception) {
+            self::assertStringContainsString('password', $exception->getMessage());
+            self::assertStringNotContainsString('s3cr3t', $exception->getMessage());
+        }
     }
 }

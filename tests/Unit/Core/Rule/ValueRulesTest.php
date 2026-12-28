@@ -198,6 +198,7 @@ final class ValueRulesTest extends RuleTestCase
      */
     #[Test]
     #[DataProvider('misconfigurations')]
+    #[Group('fail-closed')]
     public function misconfiguredRulesThrow(TransformerCode $code, TransformationRule $rule, array $parameters, string $ending): void
     {
         self::assertRefused($code, $rule, $parameters);

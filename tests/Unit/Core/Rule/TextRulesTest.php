@@ -21,6 +21,7 @@ use KaririCode\Transformer\Core\Rule\String\SnakeCaseRule;
 use KaririCode\Transformer\Tests\Support\RuleTestCase;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\Test;
 
 // ── Unit: TextRulesTest ──────────────────────────────────────────────
@@ -167,6 +168,7 @@ final class TextRulesTest extends RuleTestCase
      */
     #[Test]
     #[DataProvider('misconfigurations')]
+    #[Group('fail-closed')]
     public function misconfiguredRulesThrow(TransformerCode $code, TransformationRule $rule, array $parameters, string $ending): void
     {
         self::assertRefused($code, $rule, $parameters);
@@ -174,5 +176,15 @@ final class TextRulesTest extends RuleTestCase
         $this->expectException(InvalidRuleException::class);
         $this->expectExceptionMessageMatches('/' . preg_quote($ending, '/') . '\z/');
         $rule->transform(12, self::context($parameters));
+    }
+
+    #[Test]
+    #[Group('fail-closed')]
+    public function aValueTooShortToKeepBothEndsIsMaskedWhole(): void
+    {
+        self::assertTransforms('*', new MaskRule(), 'a');
+        self::assertTransforms('***', new MaskRule(), 'abc');
+        self::assertTransforms('******', new MaskRule(), 'abcdef');
+        self::assertTransforms('**', new MaskRule(), 'çã', ['keep_start' => 2, 'keep_end' => 1]);
     }
 }

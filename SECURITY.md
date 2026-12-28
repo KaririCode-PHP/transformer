@@ -68,14 +68,18 @@ Level 2 is the target. The controls above map to these tests:
 | Control | Test |
 |---|---|
 | Whole or unchanged conversions | `DataRulesTest` (`csv_to_array:`, `array_to_key_value:`, `group_by:`, `flatten:`, `unflatten:`, `rename_keys:` cases), `WordsAndCsvTest::textThatIsNotCsvGivesNull` |
+| Input that does not decode whole is left as it is | `DataRulesTest::textThatDoesNotDecodeWholeIsLeftAsItIs` |
 | Lossless JSON and canonical Base64 | `DataRulesTest` (`json_decode: big integers keep their digits`, `base64_decode:` cases) |
-| Masking fails closed | `TextRulesTest` (`mask:` cases) |
-| Strict dates in an explicit zone | `ValueRulesTest` (date cases), `RuleContextTest::datesAreReadStrictlyInTheirZone` |
+| Masking fails closed | `TextRulesTest` (`mask:` cases), `aValueTooShortToKeepBothEndsIsMaskedWhole` |
+| Strict dates in an explicit zone | `ValueRulesTest` (date cases, `aDateWithANulByteIsLeftAsItIs`), `RuleContextTest::datesAreReadStrictlyInTheirZone` |
 | Misconfiguration throws | `misconfiguredRulesThrow` in the three rule suites (with a value of another type too), `TransformerEngineTest::malformedDefinitionsAreRefused`, `definitionsAreCheckedEvenForFieldsTheDataLacks`, `RuleContextTest` |
 | Messages without values | `ExceptionsTest` |
 | Originals never modified | `AttributeTransformerTest`, `CustomerImportFlowTest::aDtoIsConvertedIntoACopyThatNeedsNoMoreConversion` |
 | No static state | the conformance rule on static properties and variables |
 | No secrets committed | `kcode secret:scan` and its self-test |
+
+The tests that inject a fault or hostile input and expect a refusal form the
+group `fail-closed`: run them with `kcode test --group=fail-closed`.
 
 ## Supply Chain
 
@@ -86,7 +90,8 @@ Level 2 is the target. The controls above map to these tests:
   Composer home, with no path repository.
 - `composer security` validates the manifest and the lock, audits the
   runtime lock and the toolchain lock (`.kcode/composer.lock`) for
-  advisories, and scans the tree for secrets.
+  advisories, scans the tree for secrets and runs the
+  fail-closed tests.
 - `composer sbom` writes a CycloneDX 1.5 document; CI keeps it as a build
   artifact.
 - The toolchain is pinned in `devkit.php`; CI installs kcode with a
