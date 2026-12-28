@@ -70,7 +70,7 @@ down wrongly is the application's mistake and throws a coded exception.
   `Transformer` for pipelines, a `ServiceProvider` for containers, an
   observer that receives start and completion events (ADR-006).
 - **No dependencies** beyond kariricode/contract and
-  kariricode/exception.
+  kariricode/exception (`^2.0.3 || ^3.0`).
 
 ## Requirements
 
@@ -351,7 +351,7 @@ This revision declares KaririCode Specification 4.8.1, ARFA 1.3 level 1 and ASVS
 | OWASP ASVS | 5.0, level 2 |
 | Error codes | TRF 3400–3499 |
 
-The current engineering target is Specification 4.10.1 with admitted DevKit 1.14.0; the declared 4.8.1 conformance is unchanged and the new target does not establish admission.
+The current engineering target is Specification 4.10.3 with admitted DevKit 1.14.2; the declared 4.8.1 conformance is unchanged and the new target does not establish admission.
 
 ### Quality gates
 
@@ -376,7 +376,7 @@ The 31 public types tagged `@api` are covered: within 4.x, a release does not re
 ## Development
 
 The tools come from
-[KaririCode Devkit 1.14.0](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.0) (`kcode`); nothing
+[KaririCode Devkit 1.14.2](https://github.com/KaririCode-PHP/devkit/releases/tag/v1.14.2) (`kcode`); nothing
 is in `require-dev`.
 
 ```bash

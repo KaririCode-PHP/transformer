@@ -8,7 +8,9 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ### Changed
 
-- Adopt the signed and admitted DevKit 1.14.0 and first-party E-099
+- Allow kariricode/exception 3.x alongside the supported 2.x versions.
+
+- Adopt the signed and admitted DevKit 1.14.2 and first-party E-099
   cognitive complexity checks, preserving existing analysis scope and limits.
 - Verify DevKit tag and artifact provenance in CI. Remove the abandoned
   cognitive complexity engineering dependency.
