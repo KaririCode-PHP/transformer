@@ -23,7 +23,14 @@ namespace KaririCode\Transformer\Core;
  *
  * Example:
  *
- *     NumericValue::integer('1e3'); // 1000
+ * ```php
+ * use KaririCode\Transformer\Core\NumericValue;
+ *
+ * assert(NumericValue::of(' 12 ') === 12);
+ * assert(NumericValue::of('1.5') === 1.5);
+ * assert(NumericValue::integer('1e3') === 1000);
+ * assert(NumericValue::of('12 units') === null);
+ * ```
  *
  * References: PHP manual, numeric strings; ADR-008; SPEC-002 §5.
  *

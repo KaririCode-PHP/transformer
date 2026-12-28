@@ -29,7 +29,15 @@ use KaririCode\Exception\ErrorCode;
  *
  * Example:
  *
- *     $error->errorCode === TransformerCode::UnknownRuleAlias; // [TRF_3402]
+ * ```php
+ * use KaririCode\Transformer\Exception\TransformerCode;
+ *
+ * $code = TransformerCode::UnknownRuleAlias;
+ *
+ * assert($code->value === 3402);
+ * assert(TransformerCode::prefix() === 'TRF');
+ * assert(TransformerCode::tryFrom(3440) === TransformerCode::UnsupportedInput);
+ * ```
  *
  * References: ADR-004; kariricode/exception CODE-BLOCKS.md.
  *

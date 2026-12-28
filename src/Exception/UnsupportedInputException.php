@@ -24,7 +24,21 @@ use KaririCode\Exception\ValidationException as ValidationBase;
  *
  * Example:
  *
- *     throw UnsupportedInputException::notAnArray(get_debug_type($input));
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Exception\UnsupportedInputException;
+ * use KaririCode\Transformer\Integration\TransformationProcessor;
+ *
+ * $processor = new TransformationProcessor(new TransformerEngine(), ['cpf' => ['cpf_to_digits']]);
+ *
+ * try {
+ *     $processor->process('123.456.789-09');
+ * } catch (UnsupportedInputException $refused) {
+ *     assert($refused->givenType === 'string');
+ * }
+ *
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-004; kariricode/contract Processor.
  *

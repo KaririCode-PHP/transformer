@@ -25,7 +25,12 @@ namespace KaririCode\Transformer\Core;
  *
  * Example:
  *
- *     Words::of('getHTTPResponse code'); // ['get', 'HTTP', 'Response', 'code']
+ * ```php
+ * use KaririCode\Transformer\Core\Words;
+ *
+ * assert(Words::of('getHTTPResponse code') === ['get', 'HTTP', 'Response', 'code']);
+ * assert(Words::capitalize('águas') === 'Águas');
+ * ```
  *
  * References: Unicode general categories; ADR-005; SPEC-002 §1.
  *

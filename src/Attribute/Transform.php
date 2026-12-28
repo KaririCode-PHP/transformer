@@ -28,11 +28,23 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * Example:
  *
- *     #[Transform('cpf_to_digits')]
- *     public string $cpf;
+ * ```php
+ * use KaririCode\Transformer\Attribute\Transform;
+ * use KaririCode\Transformer\Core\TransformerEngine;
  *
- *     #[Transform(['mask', ['keep_start' => 0, 'keep_end' => 4]])]
- *     public string $card;
+ * $signUp = new class {
+ *     #[Transform('cpf_to_digits')]
+ *     public string $cpf = '123.456.789-09';
+ * };
+ *
+ * $attribute = new ReflectionProperty($signUp, 'cpf')->getAttributes(Transform::class)[0];
+ * $result = new TransformerEngine()->transform(
+ *     ['cpf' => $signUp->cpf],
+ *     ['cpf' => $attribute->newInstance()->rules],
+ * );
+ *
+ * assert($result->get('cpf') === '12345678909');
+ * ```
  *
  * References: ADR-003; SPEC-001 §7.
  *

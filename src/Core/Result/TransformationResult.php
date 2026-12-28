@@ -26,9 +26,19 @@ use KaririCode\Transformer\Core\DataPath;
  *
  * Example:
  *
- *     $result = $engine->transform(['name' => 'firstName'], ['name' => ['snake_case', 'kebab_case']]);
- *     $result->get('name');                // 'first-name'
- *     $result->transformationsFor('name'); // snake_case, then kebab_case
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['name' => 'firstName', 'city' => 'Crato'],
+ *     ['name' => ['snake_case', 'kebab_case']],
+ * );
+ *
+ * assert($result->get('name') === 'first-name');
+ * assert($result->transformedFields() === ['name']);
+ * assert($result->transformationCount() === 2);
+ * assert(!$result->isFieldTransformed('city'));
+ * ```
  *
  * References: ADR-002; SPEC-001 §6; kariricode/contract ADR-010 (it is
  * the contract's TransformationResult, read through `$transformed`).

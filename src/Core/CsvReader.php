@@ -29,7 +29,14 @@ namespace KaririCode\Transformer\Core;
  *
  * Example:
  *
- *     CsvReader::records("name,note\r\nAna,\"a, b\"\r\n", ',', '"'); // [['name', 'note'], ['Ana', 'a, b']]
+ * ```php
+ * use KaririCode\Transformer\Core\CsvReader;
+ *
+ * $records = CsvReader::records("name,note\r\nAna,\"leave at door, please\"\r\n", ',', '"');
+ *
+ * assert($records === [['name', 'note'], ['Ana', 'leave at door, please']]);
+ * assert(CsvReader::records('"never closed', ',', '"') === null);
+ * ```
  *
  * References: RFC 4180 §2; ADR-008; SPEC-002 §2.
  *

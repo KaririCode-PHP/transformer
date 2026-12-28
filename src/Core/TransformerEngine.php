@@ -40,11 +40,17 @@ use KaririCode\Transformer\Core\Result\TransformationResult;
  *
  * Example:
  *
- *     $result = (new TransformerEngine())->transform(
- *         ['column' => 'firstName', 'cpf' => '123.456.789-09'],
- *         ['column' => ['snake_case'], 'cpf' => ['cpf_to_digits']],
- *     );
- *     $result->transformed; // ['column' => 'first_name', 'cpf' => '12345678909']
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['column' => 'firstName', 'cpf' => '123.456.789-09'],
+ *     ['column' => ['snake_case'], 'cpf' => ['cpf_to_digits'], 'phone' => ['mask']],
+ * );
+ *
+ * // phone is not in the input, so the output has no such key
+ * assert($result->transformed === ['column' => 'first_name', 'cpf' => '12345678909']);
+ * ```
  *
  * References: ADR-001; ADR-002; ADR-006; ADR-009; SPEC-001.
  *

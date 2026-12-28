@@ -24,7 +24,16 @@ namespace KaririCode\Transformer\Core;
  *
  * Example:
  *
- *     DataPath::with(['address' => ['city' => ' Crato ']], 'address.city', 'Crato');
+ * ```php
+ * use KaririCode\Transformer\Core\DataPath;
+ *
+ * $order = ['address' => ['city' => ' Crato ', 'complement' => null]];
+ * $clean = DataPath::with($order, 'address.city', 'Crato');
+ *
+ * assert(DataPath::value($clean, 'address.city') === 'Crato');
+ * assert(DataPath::exists($clean, 'address.complement'));
+ * assert(!DataPath::exists($clean, 'address.zip'));
+ * ```
  *
  * References: SPEC-001 §4.
  *

@@ -22,9 +22,25 @@ namespace KaririCode\Transformer\Core\Result;
  *
  * Example:
  *
- *     $transformed = $transformer->transform($signUp);
- *     $signUp = $transformed->object;
- *     $transformed->result->transformedFields(); // ['cpf', 'phone']
+ * ```php
+ * use KaririCode\Transformer\Core\Result\TransformedObject;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $customer = new stdClass();
+ * $customer->cpf = '12345678909';
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['cpf' => $customer->cpf],
+ *     ['cpf' => [['mask', ['keep_start' => 0, 'keep_end' => 2]]]],
+ * );
+ * $masked = clone $customer;
+ * $masked->cpf = $result->get('cpf');
+ *
+ * $transformed = new TransformedObject($masked, $result);
+ *
+ * assert($transformed->object->cpf === '*********09');
+ * assert($transformed->result->transformedFields() === ['cpf']);
+ * ```
  *
  * References: ADR-003.
  *

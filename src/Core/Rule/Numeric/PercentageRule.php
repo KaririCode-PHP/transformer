@@ -29,7 +29,16 @@ use KaririCode\Transformer\Core\NumericValue;
  *
  * Example:
  *
- *     ['conversion' => [['percentage', ['decimals' => 1, 'dec_point' => ',']]]]
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $result = new TransformerEngine()->transform(
+ *     ['conversion' => 0.125],
+ *     ['conversion' => [['percentage', ['decimals' => 1, 'dec_point' => ',']]]],
+ * );
+ *
+ * assert($result->get('conversion') === '12,5%');
+ * ```
  *
  * References: PHP number_format(); SPEC-002 §5.
  *

@@ -25,9 +25,19 @@ use KaririCode\Transformer\Attribute\Transform;
  *
  * Example:
  *
- *     $rules = new AttributeRules();
- *     $inspector->inspect(object: $dto, attributeClass: Transform::class, handler: $rules);
- *     $engine->transform($rules->values(), $rules->fieldRules());
+ * ```php
+ * use KaririCode\Transformer\Attribute\Transform;
+ * use KaririCode\Transformer\Core\AttributeRules;
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ *
+ * $rules = new AttributeRules();
+ * // a PropertyInspector makes this call for each #[Transform] it finds
+ * $rules->handleAttribute('cpf', new Transform('cpf_to_digits'), '123.456.789-09');
+ *
+ * $result = new TransformerEngine()->transform($rules->values(), $rules->fieldRules());
+ *
+ * assert($result->get('cpf') === '12345678909');
+ * ```
  *
  * References: kariricode/contract ADR-007 (Inspection); ADR-003.
  *

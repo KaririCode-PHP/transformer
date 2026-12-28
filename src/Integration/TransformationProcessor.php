@@ -27,7 +27,15 @@ use KaririCode\Transformer\Exception\UnsupportedInputException;
  *
  * Example:
  *
- *     new Pipeline([new TransformationProcessor($engine, ['cpf' => ['cpf_to_digits']]), $next]);
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Integration\TransformationProcessor;
+ *
+ * $processor = new TransformationProcessor(new TransformerEngine(), ['cpf' => ['cpf_to_digits']]);
+ * $order = $processor->process(['id' => 'A-1', 'cpf' => '123.456.789-09']);
+ *
+ * assert($order === ['id' => 'A-1', 'cpf' => '12345678909']);
+ * ```
  *
  * References: kariricode/contract Processor and Transformer; ADR-006.
  *

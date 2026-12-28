@@ -26,15 +26,22 @@ namespace KaririCode\Transformer\Contract;
  *
  * Example:
  *
- *     final readonly class InitialsRule implements TransformationRule, DeclaresParameters
- *     {
- *         // transform() reads $context->stringParameter('separator', '')
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Exception\InvalidRuleException;
+ * use KaririCode\Transformer\Exception\TransformerCode;
  *
- *         public function parameterNames(): array
- *         {
- *             return ['separator'];
- *         }
- *     }
+ * $engine = new TransformerEngine();
+ *
+ * try {
+ *     $engine->transform(['code' => 'ab'], ['code' => [['repeat', ['time' => 3]]]]);
+ * } catch (InvalidRuleException $refused) {
+ *     assert($refused->errorCode === TransformerCode::UnknownRuleParameter);
+ *     assert(in_array('times', $refused->known, true));
+ * }
+ *
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-009; SPEC-001 §3, §5.
  *

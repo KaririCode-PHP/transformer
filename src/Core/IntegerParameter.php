@@ -25,7 +25,22 @@ use KaririCode\Transformer\Exception\InvalidRuleException;
  *
  * Example:
  *
+ * ```php
+ * use KaririCode\Transformer\Core\IntegerParameter;
+ * use KaririCode\Transformer\Core\RuleContext;
+ * use KaririCode\Transformer\Exception\InvalidRuleException;
+ *
+ * $context = new RuleContext(field: 'total', parameters: ['decimals' => -1]);
+ *
+ * try {
  *     IntegerParameter::atLeast($context, 'decimals', 2, 0);
+ * } catch (InvalidRuleException $refused) {
+ *     assert($refused->parameter === 'decimals' && $refused->minimum === 0);
+ * }
+ *
+ * assert(isset($refused));
+ * assert(IntegerParameter::depth($context) === 512);
+ * ```
  *
  * References: ADR-004; SPEC-001 §4.
  *

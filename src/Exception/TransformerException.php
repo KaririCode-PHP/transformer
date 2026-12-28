@@ -24,11 +24,20 @@ use Throwable;
  *
  * Example:
  *
- *     try {
- *         $engine->transform($data, $rules);
- *     } catch (TransformerException $e) {
- *         $code = $e->errorCode; // a TransformerCode case
- *     }
+ * ```php
+ * use KaririCode\Transformer\Core\TransformerEngine;
+ * use KaririCode\Transformer\Exception\TransformerCode;
+ * use KaririCode\Transformer\Exception\TransformerException;
+ *
+ * try {
+ *     new TransformerEngine()->transform(['cpf' => '1'], ['cpf' => 'cpf_to_digits']);
+ * } catch (TransformerException $refused) {
+ *     // the rules of a field are a list, even when there is only one
+ *     assert($refused->errorCode === TransformerCode::InvalidRuleDefinition);
+ * }
+ *
+ * assert(isset($refused));
+ * ```
  *
  * References: ADR-004.
  *
