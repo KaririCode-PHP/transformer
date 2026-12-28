@@ -22,6 +22,11 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
   rule maps over decoded fields, lists of records, masked values in the result
   and the English-only rules.
 
+### Fixed
+
+- Composer requires `ext-mbstring`: the string rules call it, so an installation without
+  it failed at run time.
+
 ## [4.2.1] - 2026-12-20
 
 ### Documentation
