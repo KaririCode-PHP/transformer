@@ -112,3 +112,23 @@ behind the application's back. The earlier rules did, in several ways:
 - RFC 4180; RFC 8259; RFC 4648 §3.5; IN RFB nº 2.229/2024.
 - kariricode/validator ADR-008; kariricode/sanitizer ADR-008.
 - SPEC-002 §2–§7.
+
+## Amendment — 4.3.0 (2026-12-28)
+
+`flatten` and `unflatten` return the array unchanged in three more cases,
+which 4.2.1 converted:
+
+- The paths that `flatten` would write take more room together than
+  SPEC-002 allows.
+- A key for `unflatten` has more than 512 parts.
+- A key for `unflatten` holds null and a later key needs its place. 4.2.1
+  lost the null there, against point 2 of the decision.
+
+KaririCode Specification 4.11.0 §32.3 does not allow a minor version to
+narrow what it accepts, and makes no exception for security. These are
+therefore exceptions of this package, the first two for security and the
+third to correct a wrong result, and the README names them under
+*Compatibility*. They do not wait for 5.0, because until then one request
+could take the memory of a process, and a null could be lost without a
+trace. The limits are fixed: an application flattens a larger array in
+parts, and removes a null that stands in the way before it unflattens.

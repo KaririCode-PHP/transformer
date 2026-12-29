@@ -457,6 +457,13 @@ The gates run through KaririCode Devkit (`kcode`); see
 
 The 31 public types tagged `@api` are covered: within 4.x, a release does not remove or rename a type, a public method, a public property, a constant or an enum case, and does not change a signature in a way that breaks a caller (KaririCode Specification 4.11.0 §32.3). The 30 types tagged `@internal` are implementation: other packages do not use them, and they may change in any release. Message texts, performance and cache or serialized formats are not part of the promise.
 
+4.3.0 makes two exceptions. In both, the array comes out as it went in, as it does when two keys collide, and the record of changes shows whether the rule changed it ([Results](#results)):
+
+- For security, `flatten` leaves an array unchanged when its paths together take more room than the [limits](#limits) allow, and `unflatten` when a key has more than 512 parts. 4.2.1 converted both. The limits are fixed: flatten a larger array in parts.
+- To correct a wrong result, `unflatten` leaves an array unchanged when a key holds null and a later key needs its place, such as `address` and `address.city`. 4.2.1 lost the null and converted the rest. Take the null out first if you want that result.
+
+They did not wait for 5.0, because until then one request could take the memory of a process, and a null could be lost without a trace ([ADR-008](docs/adr/ADR-008-lossless-conversions.md)).
+
 ## Development
 
 The tools come from [KaririCode Devkit](https://github.com/KaririCode-PHP/devkit)
