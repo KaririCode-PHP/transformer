@@ -6,6 +6,15 @@ and the project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Documentation
+
+- The README, under *Compatibility*, and ADR-008 name the arrays that 4.2.1 converted and 4.3.0
+  leaves unchanged, as exceptions to the compatibility promise: those beyond the new limits of
+  `flatten` and `unflatten`, and a null in the way of another key of `unflatten`.
+- SPEC-001 calls ARFA level 1 by its name in the standard, Core.
+- SECURITY.md says why each runtime dependency is needed, that both locks are committed and that
+  each release is a signed tag.
+
 ## [4.3.0] - 2026-12-28
 
 ### Security

@@ -102,11 +102,14 @@ group `fail-closed`: run them with `kcode test --group=fail-closed`.
 
 ## Supply Chain
 
-- Runtime dependencies are `kariricode/contract` and
-  `kariricode/exception`; `kariricode/property-inspector` is suggested.
+- Runtime dependencies are `kariricode/contract` (the ports for attributes,
+  pipelines and containers), `kariricode/exception` (the bases of the
+  exceptions) and the PHP extension mbstring (text as characters, not
+  bytes); `kariricode/property-inspector` is suggested.
   No network, file or process access.
-- `composer.lock` is committed, resolved from Packagist with a clean
-  Composer home, with no path repository.
+- `composer.lock` and `devkit.lock` are committed. `composer.lock` is
+  resolved from Packagist with a clean Composer home, with no path
+  repository.
 - `composer security` validates the manifest and the lock, audits the
   runtime lock and the toolchain lock (`.kcode/composer.lock`) for
   advisories, scans the tree for secrets and runs the
@@ -116,7 +119,7 @@ group `fail-closed`: run them with `kcode test --group=fail-closed`.
 - The toolchain is pinned in `devkit.php`; CI installs kcode with a
   verified checksum, pins every action by its full commit SHA and runs
   the dependency review on pull requests.
-- Release tags are created by the maintainer (Spec V4.11.0 §32).
+- Each release is a signed tag (Specification 4.11.0 §32.2).
 
 ## Hardening checklist for applications
 
